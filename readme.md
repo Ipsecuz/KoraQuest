@@ -4,8 +4,8 @@
 
 **A modern, configurable, multi-cycle and Folia-ready quest system for Minecraft servers.**
 
-![Version](https://img.shields.io/badge/version-1.1-E5B94E)
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.x-62B47A)
+![Version](https://img.shields.io/badge/version-1.2.0-E5B94E)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.11-62B47A)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00)
 ![Platform](https://img.shields.io/badge/platform-Paper%20%7C%20Folia-5C6BC0)
 
@@ -27,6 +27,14 @@ KoraQuest does not require a specific economy, crate or storage plugin. Standard
 
 ## Main Features
 
+- Official 1.21.11 Resource Pack (`resourcepack/KoraQuest-RSP-1.21.11.zip`, `pack_format: 75`) with custom GUI overlays, `item_model` icons, 9-slice `tooltip_style` frames, bitmap badges/progress bar and sound registry
+- Auto-Accept mode per cycle or per quest
+- Durable Cycle Milestone Rewards (`cycles.<name>.milestones`)
+- Quest Pin & Live BossBar Tracker (`/quest pin <id>` or Shift+Right-Click in GUI)
+- Full MiniMessage + Legacy hex color support (`<gradient>`, `<font:...>`, `&#RRGGBB`)
+- Native Bedrock forms through Floodgate and Cumulus (with item submit, pin, and FormImage icons)
+- Advanced anti-exploit checks (mature-crop validation, player-dropped pickup protection, hardened Anvil/Smithing/Trade/Craft checks, TPS-optimized movement listener)
+- CoinsEngine, CraftEngine, ExcellentCrates, ItemsAdder, Nexo, Oraxen, MMOItems icon & objective hooks
 - Daily, Weekly, Monthly, Seasonal and custom quest cycles
 - Real calendar-based reset schedules with timezone support
 - Easy, Medium and Hard difficulty pools
@@ -275,6 +283,13 @@ Common placeholders:
 %koraquest_<cycle>_active%
 %koraquest_<cycle>_reset_time%
 %koraquest_<cycle>_cycle_id%
+%koraquest_<cycle>_next_milestone%
+%koraquest_pinned_id%
+%koraquest_pinned_name%
+%koraquest_pinned_progress%
+%koraquest_pinned_required%
+%koraquest_pinned_percent%
+%koraquest_pinned_bar%
 %koraquest_quest_<id>_progress%
 %koraquest_quest_<id>_required%
 %koraquest_quest_<id>_percent%
@@ -300,6 +315,8 @@ Common placeholders:
 | `/quest claim <id>` | Claim a completed quest |
 | `/quest reroll <id>` | Replace a quest |
 | `/quest submit <id> [amount]` | Submit quest items |
+| `/quest pin <id>` / `/quest unpin` | Pin or unpin an active quest to the live BossBar |
+| `/quest milestones [cycle]` | View cycle milestone rewards and progress |
 | `/quest version` | Display plugin information |
 
 ### Administrator Commands
@@ -604,8 +621,9 @@ mvn clean package
 Generated artifacts:
 
 ```text
-target/KoraQuest-1.1.jar
-target/KoraQuest-1.1-api.jar
+target/KoraQuest-1.2.0.jar
+target/KoraQuest-1.2.0-api.jar
+resourcepack/KoraQuest-RSP-1.21.11.zip
 ```
 
 - `KoraQuest-1.1.jar` — install this on the server

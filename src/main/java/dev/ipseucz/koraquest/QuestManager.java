@@ -1,6 +1,5 @@
 package dev.ipseucz.koraquest;
 
-<<<<<<< HEAD
 import dev.ipseucz.koraquest.api.KoraQuestAPI;
 import dev.ipseucz.koraquest.api.KoraQuestService;
 import dev.ipseucz.koraquest.config.MessageService;
@@ -27,13 +26,13 @@ import dev.ipseucz.koraquest.model.QuestDefinition;
 import dev.ipseucz.koraquest.model.QuestFilters;
 import dev.ipseucz.koraquest.model.QuestProgressContext;
 import dev.ipseucz.koraquest.model.RewardClaim;
+import dev.ipseucz.koraquest.tracker.QuestTrackerService;
+import dev.ipseucz.koraquest.util.SoundUtil;
 import dev.ipseucz.koraquest.util.Text;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -42,31 +41,11 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
-=======
-import dev.ipseucz.koraquest.config.MessageService;
-import dev.ipseucz.koraquest.config.QuestConfig;
-import dev.ipseucz.koraquest.data.PlayerDataService;
-import dev.ipseucz.koraquest.data.PlayerQuestData;
-import dev.ipseucz.koraquest.model.Difficulty;
-import dev.ipseucz.koraquest.model.ObjectiveType;
-import dev.ipseucz.koraquest.model.QuestDefinition;
-import org.bukkit.Bukkit;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.EnumMap;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-<<<<<<< HEAD
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -78,23 +57,15 @@ import java.util.regex.Pattern;
 public final class QuestManager implements KoraQuestService {
     private static final Pattern RANDOM_RANGE = Pattern.compile("\\{random:(-?\\d+)-(-?\\d+)\\}", Pattern.CASE_INSENSITIVE);
     private static final Pattern NUMBER_COMPARE = Pattern.compile("^\\s*(-?\\d+(?:\\.\\d+)?)\\s*(>=|<=|==|!=|>|<)\\s*(-?\\d+(?:\\.\\d+)?)\\s*$");
-=======
-import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+    private static final Pattern STRING_COMPARE = Pattern.compile("^\\s*([^=!<>]+?)\\s*(==|!=)\\s*([^=!<>]+?)\\s*$");
 
-public final class QuestManager {
-    private static final Pattern RANDOM_RANGE = Pattern.compile("\\{random:(-?\\d+)-(-?\\d+)\\}", Pattern.CASE_INSENSITIVE);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     private final KoraQuestPlugin plugin;
     private final QuestConfig config;
     private final MessageService messages;
     private final PlayerDataService data;
-<<<<<<< HEAD
     private final IntegrationManager integrations;
     private final CycleEngine cycles;
+    private final QuestTrackerService tracker;
     private final Set<String> claimsInFlight = ConcurrentHashMap.newKeySet();
     private final Set<String> rewardClaimsInFlight = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Map<String, Long>> cancelCooldowns = new ConcurrentHashMap<>();
@@ -102,18 +73,13 @@ public final class QuestManager {
     private final Map<UUID, Map<String, Double>> boosterRemainders = new ConcurrentHashMap<>();
 
     public QuestManager(KoraQuestPlugin plugin, QuestConfig config, MessageService messages,
-                        PlayerDataService data, IntegrationManager integrations) {
-=======
-    private final Object cycleLock = new Object();
-
-    public QuestManager(KoraQuestPlugin plugin, QuestConfig config, MessageService messages, PlayerDataService data) {
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
+                        PlayerDataService data, IntegrationManager integrations, QuestTrackerService tracker) {
         this.plugin = plugin;
         this.config = config;
         this.messages = messages;
         this.data = data;
-<<<<<<< HEAD
         this.integrations = integrations;
+        this.tracker = tracker;
         this.cycles = new CycleEngine(plugin, config, messages, data);
     }
 
@@ -121,6 +87,8 @@ public final class QuestManager {
     public void ensureCycle(boolean broadcast) { ensureCycles(broadcast); }
     public void forceRotate(CommandSender sender) { forceRotate("daily", sender); }
     public void forceRotate(String cycleName, CommandSender sender) { cycles.forceRotate(cycleName, sender); }
+
+    public QuestTrackerService tracker() { return tracker; }
 
     public Collection<QuestDefinition> quests(String cycleName) {
         CycleState state = data.cycle(cycleName);
@@ -165,13 +133,34 @@ public final class QuestManager {
                 .map(config::quest).filter(java.util.Objects::nonNull).toList();
     }
 
+    /** Fast non-blocking check used by hot listeners (e.g. PlayerMoveEvent) to skip work when irrelevant. */
+    public boolean hasTrackableObjective(Player player, ObjectiveType type) {
+        if (player == null || type == null) return false;
+        PlayerQuestData cached = data.cachedPlayer(player.getUniqueId());
+        if (cached != null) {
+            for (QuestProgressEntry entry : cached.activeEntries()) {
+                QuestDefinition quest = config.quest(entry.questId());
+                if (quest != null && quest.type() == type) return true;
+            }
+        }
+        // Check auto-accept cycles or quests
+        for (CycleSettings cycle : config.cycles().values()) {
+            if (!cycle.enabled()) continue;
+            CycleState state = data.cycle(cycle.name());
+            if (state == null) continue;
+            for (QuestDefinition quest : quests(cycle.name())) {
+                if (quest.type() != type) continue;
+                if (cycle.autoAccept() || quest.autoAccept()) {
+                    if (cached == null || !cached.isCompleted(state.instanceId(), quest.id())) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public long millisUntilReset() { return millisUntilReset("daily"); }
     public long millisUntilReset(String cycleName) { return cycles.millisUntilReset(cycleName); }
 
-    /**
-     * Human friendly, cycle-specific reset text used by every interface.
-     * Manual cycles intentionally do not display 0s because they only end when an admin rotates them.
-     */
     public String resetTimeText(String cycleName) {
         CycleSettings settings = config.cycle(cycleName);
         if (settings == null) {
@@ -202,148 +191,61 @@ public final class QuestManager {
         int limit = settings == null ? activeLimit(player) : settings.activeLimit();
         for (int value = 100; value >= 1; value--) if (player.hasPermission("koraquest.limit." + cycleName + "." + value)) return Math.max(limit, value);
         return limit;
-=======
     }
 
-    public void ensureCycle(boolean broadcast) {
-        synchronized (cycleLock) {
-            long now = System.currentTimeMillis();
-            boolean empty = dailyQuests().isEmpty();
-            boolean expired = data.cycleStartedAt() <= 0L || now - data.cycleStartedAt() >= config.resetIntervalMillis();
-            if (empty || expired) {
-                rotateDaily(now, broadcast);
-            }
+    public boolean pinQuest(Player player, String questIdInput) {
+        QuestDefinition quest = config.quest(questIdInput);
+        if (quest == null) return fail(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
+        CycleState state = data.cycle(quest.cycle());
+        if (state == null) return fail(player, "quest-not-active", Map.of());
+        PlayerQuestData playerData = data.player(player.getUniqueId());
+        if (!playerData.isActive(state.instanceId(), quest.id())) {
+            return fail(player, "quest-not-active", Map.of());
         }
+        if (tracker.isPinned(player.getUniqueId(), quest.id())) {
+            tracker.unpin(player);
+            messages.send(player, "quest-unpinned", placeholders(player, quest, playerData.progressOf(state.instanceId(), quest.id())));
+            SoundUtil.play(player, config.soundFor("ui-click"), 0.7F, 0.9F);
+            return true;
+        }
+        int progress = playerData.progressOf(state.instanceId(), quest.id());
+        tracker.pin(player, quest, progress, this);
+        messages.send(player, "quest-pinned", placeholders(player, quest, progress));
+        SoundUtil.play(player, config.soundFor("ui-click"), 0.8F, 1.2F);
+        return true;
     }
 
-    public void forceRotate(CommandSender sender) {
-        synchronized (cycleLock) {
-            rotateDaily(System.currentTimeMillis(), true);
+    public boolean unpinQuest(Player player) {
+        if (tracker.unpin(player)) {
+            messages.send(player, "quest-unpinned-generic");
+            return true;
         }
-        plugin.sendSafe(sender, "forced-reset", Map.of());
-    }
-
-    private void rotateDaily(long now, boolean broadcast) {
-        Map<Difficulty, List<String>> selected = config.weightedDailyEnabled() ? selectWeighted() : selectFixed();
-        data.replaceCycle(now, selected);
-        if (broadcast && config.broadcastReset()) {
-            plugin.scheduler().runGlobal(() -> Bukkit.broadcastMessage(messages.format("messages.daily-reset", Map.of())));
-        }
-    }
-
-    private Map<Difficulty, List<String>> selectFixed() {
-        Map<Difficulty, List<String>> selected = new EnumMap<>(Difficulty.class);
-        for (Difficulty difficulty : Difficulty.values()) {
-            List<String> ids = questsByDifficulty(difficulty);
-            Collections.shuffle(ids);
-            int amount = Math.min(ids.size(), config.dailyAmount(difficulty));
-            selected.put(difficulty, List.copyOf(ids.subList(0, amount)));
-        }
-        return selected;
-    }
-
-    private Map<Difficulty, List<String>> selectWeighted() {
-        Map<Difficulty, List<String>> remaining = new EnumMap<>(Difficulty.class);
-        Map<Difficulty, List<String>> selected = new EnumMap<>(Difficulty.class);
-        for (Difficulty difficulty : Difficulty.values()) {
-            List<String> ids = questsByDifficulty(difficulty);
-            Collections.shuffle(ids);
-            remaining.put(difficulty, ids);
-            selected.put(difficulty, new ArrayList<>());
-        }
-        int total = Math.min(config.dailyTotalQuests(), config.quests().size());
-        for (int index = 0; index < total; index++) {
-            Difficulty rolled = rollAvailableDifficulty(remaining);
-            if (rolled == null) {
-                break;
-            }
-            List<String> pool = remaining.get(rolled);
-            selected.get(rolled).add(pool.remove(0));
-        }
-        Map<Difficulty, List<String>> immutable = new EnumMap<>(Difficulty.class);
-        for (Difficulty difficulty : Difficulty.values()) {
-            immutable.put(difficulty, List.copyOf(selected.get(difficulty)));
-        }
-        return immutable;
-    }
-
-    private Difficulty rollAvailableDifficulty(Map<Difficulty, List<String>> remaining) {
-        int totalWeight = 0;
-        for (Difficulty difficulty : Difficulty.values()) {
-            if (!remaining.getOrDefault(difficulty, List.of()).isEmpty()) {
-                totalWeight += config.dailyWeight(difficulty);
-            }
-        }
-        if (totalWeight <= 0) {
-            return remaining.entrySet().stream().filter(entry -> !entry.getValue().isEmpty()).map(Map.Entry::getKey).findFirst().orElse(null);
-        }
-        int roll = ThreadLocalRandom.current().nextInt(totalWeight);
-        int cursor = 0;
-        for (Difficulty difficulty : Difficulty.values()) {
-            if (remaining.getOrDefault(difficulty, List.of()).isEmpty()) {
-                continue;
-            }
-            cursor += config.dailyWeight(difficulty);
-            if (roll < cursor) {
-                return difficulty;
-            }
-        }
-        return null;
-    }
-
-    private List<String> questsByDifficulty(Difficulty difficulty) {
-        return config.quests().values().stream()
-                .filter(quest -> quest.difficulty() == difficulty)
-                .map(QuestDefinition::id)
-                .collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    public Collection<QuestDefinition> dailyQuests() {
-        List<QuestDefinition> result = new ArrayList<>();
-        for (Difficulty difficulty : Difficulty.values()) {
-            result.addAll(dailyQuests(difficulty));
-        }
-        result.sort(Comparator.comparing((QuestDefinition quest) -> quest.difficulty().ordinal()).thenComparing(QuestDefinition::id));
-        return result;
-    }
-
-    public Collection<QuestDefinition> dailyQuests(Difficulty difficulty) {
-        List<QuestDefinition> result = new ArrayList<>();
-        for (String id : data.dailyQuestIds(difficulty)) {
-            QuestDefinition quest = config.quest(id);
-            if (quest != null) {
-                result.add(quest);
-            }
-        }
-        return result;
-    }
-
-    public PlayerQuestData playerData(UUID uuid) {
-        return data.player(uuid);
-    }
-
-    public long millisUntilReset() {
-        long started = data.cycleStartedAt();
-        if (started <= 0L) {
-            return 0L;
-        }
-        return Math.max(0L, started + config.resetIntervalMillis() - System.currentTimeMillis());
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
+        messages.send(player, "quest-not-pinned");
+        return false;
     }
 
     public boolean accept(Player player, String questIdInput) {
+        return acceptInternal(player, questIdInput, false);
+    }
+
+    private boolean acceptInternal(Player player, String questIdInput, boolean silent) {
         QuestDefinition quest = config.quest(questIdInput);
-<<<<<<< HEAD
-        if (quest == null) return fail(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
+        if (quest == null) return !silent && fail(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
         CycleState state = data.cycle(quest.cycle());
-        if (state == null || !isVisibleQuest(player, quest, state)) return fail(player, "quest-not-in-cycle", Map.of("%cycle%", quest.cycle()));
+        if (state == null || !isVisibleQuest(player, quest, state)) {
+            return !silent && fail(player, "quest-not-in-cycle", Map.of("%cycle%", quest.cycle()));
+        }
         CycleSettings settings = config.cycle(quest.cycle());
-        if (settings != null && !settings.permission().isBlank() && !player.hasPermission(settings.permission())) return fail(player, "no-permission", Map.of());
-        if (!quest.permission().isBlank() && !player.hasPermission(quest.permission())) return fail(player, "no-permission", Map.of());
-        if (!requirementsMet(player, quest, true)) return false;
+        if (settings != null && !settings.permission().isBlank() && !player.hasPermission(settings.permission())) {
+            return !silent && fail(player, "no-permission", Map.of());
+        }
+        if (!quest.permission().isBlank() && !player.hasPermission(quest.permission())) {
+            return !silent && fail(player, "no-permission", Map.of());
+        }
+        if (!requirementsMet(player, quest, !silent)) return false;
         long cooldownEnd = cancelCooldowns.getOrDefault(player.getUniqueId(), Map.of()).getOrDefault(quest.id(), 0L);
         if (cooldownEnd > System.currentTimeMillis()) {
-            return fail(player, "quest-cooldown", Map.of("%time%", Text.formatDuration(cooldownEnd - System.currentTimeMillis())));
+            return !silent && fail(player, "quest-cooldown", Map.of("%time%", Text.formatDuration(cooldownEnd - System.currentTimeMillis())));
         }
         QuestAcceptEvent event = new QuestAcceptEvent(player, quest);
         Bukkit.getPluginManager().callEvent(event);
@@ -352,28 +254,15 @@ public final class QuestManager {
         PlayerQuestData.AcceptResult result = playerData.accept(quest.cycle(), state.instanceId(), quest.id(),
                 activeLimit(player), cycleActiveLimit(player, quest.cycle()));
         switch (result) {
-            case ALREADY_ACTIVE -> messages.send(player, "quest-already-active");
-            case COMPLETED -> messages.send(player, "quest-already-completed");
-            case LIMIT -> messages.send(player, "quest-active-limit", Map.of("%limit%", String.valueOf(cycleActiveLimit(player, quest.cycle()))));
-=======
-        if (quest == null) {
-            messages.send(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
-            return false;
-        }
-        if (!data.isDailyQuest(quest.id())) {
-            messages.send(player, "quest-not-daily");
-            return false;
-        }
-        PlayerQuestData playerData = data.player(player.getUniqueId());
-        PlayerQuestData.AcceptResult result = playerData.accept(quest.id(), config.maxActiveQuests());
-        switch (result) {
-            case ALREADY_ACTIVE -> messages.send(player, "quest-already-active");
-            case COMPLETED -> messages.send(player, "quest-already-completed");
-            case LIMIT -> messages.send(player, "quest-active-limit", Map.of("%limit%", String.valueOf(config.maxActiveQuests())));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
+            case ALREADY_ACTIVE -> { if (!silent) messages.send(player, "quest-already-active"); }
+            case COMPLETED -> { if (!silent) messages.send(player, "quest-already-completed"); }
+            case LIMIT -> { if (!silent) messages.send(player, "quest-active-limit", Map.of("%limit%", String.valueOf(cycleActiveLimit(player, quest.cycle())))); }
             case ACCEPTED -> {
                 data.markDirty(player.getUniqueId(), true);
-                messages.send(player, "quest-accepted", placeholders(player, quest, 0));
+                if (!silent) {
+                    messages.send(player, "quest-accepted", placeholders(player, quest, 0));
+                    SoundUtil.play(player, config.soundFor("quest-accept"), 0.85F, 1.15F);
+                }
                 return true;
             }
         }
@@ -382,7 +271,6 @@ public final class QuestManager {
 
     public boolean cancel(Player player, String questIdInput) {
         QuestDefinition quest = config.quest(questIdInput);
-<<<<<<< HEAD
         if (quest == null) return fail(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
         CycleState state = data.cycle(quest.cycle());
         if (state == null) return fail(player, "quest-not-active", Map.of());
@@ -394,25 +282,16 @@ public final class QuestManager {
         if (quest.cooldownSeconds() > 0L) {
             cancelCooldowns.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>())
                     .put(quest.id(), System.currentTimeMillis() + quest.cooldownSeconds() * 1000L);
-=======
-        if (quest == null) {
-            messages.send(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
-            return false;
         }
-        PlayerQuestData playerData = data.player(player.getUniqueId());
-        if (!playerData.cancel(quest.id())) {
-            messages.send(player, "quest-not-active");
-            return false;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
-        }
+        tracker.onQuestRemovedOrCompleted(player, quest.id());
         data.markDirty(player.getUniqueId(), true);
         messages.send(player, "quest-cancelled", placeholders(player, quest, 0));
+        SoundUtil.play(player, config.soundFor("quest-cancel"), 0.75F, 0.9F);
         return true;
     }
 
     public boolean complete(Player player, String questIdInput) {
         QuestDefinition quest = config.quest(questIdInput);
-<<<<<<< HEAD
         if (quest == null) return fail(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
         CycleState state = data.cycle(quest.cycle());
         if (state == null) return fail(player, "quest-not-active", Map.of());
@@ -476,9 +355,9 @@ public final class QuestManager {
                         plugin.scheduler().runEntity(player, () -> messages.send(player, "reward-processing"));
                         return;
                     }
-                    plugin.scheduler().runGlobal(() -> deliverClaim(claim, player, quest, true, inFlightKey, markQuestCompleted));
+                    plugin.scheduler().runGlobal(() -> deliverClaim(claim, player, quest, markQuestCompleted, inFlightKey, markQuestCompleted));
                 });
-        messages.send(player, "reward-processing");
+        if (markQuestCompleted) messages.send(player, "reward-processing");
         return true;
     }
 
@@ -574,70 +453,54 @@ public final class QuestManager {
                 plugin.scheduler().runEntity(player, () -> {
                     QuestDefinition currentQuest = quest == null ? config.quest(claim.questId()) : quest;
                     if (currentQuest != null && markQuestCompleted) {
+                        tracker.onQuestRemovedOrCompleted(player, currentQuest.id());
                         Bukkit.getPluginManager().callEvent(new QuestRewardEvent(player, currentQuest, claim));
                         Bukkit.getPluginManager().callEvent(new QuestCompleteEvent(player, currentQuest));
                         addSeasonProgress(player, currentQuest);
+                        checkCycleMilestones(player, currentQuest.cycle());
                         updateStreakIfEligible(player, currentQuest.cycle());
                         playCompletionEffects(player, currentQuest);
                         if (notify) messages.send(player, "quest-completed", placeholders(player, currentQuest, currentQuest.required()));
                     }
                 });
-=======
-        if (quest == null) {
-            messages.send(player, "quest-not-found", Map.of("%quest_id%", String.valueOf(questIdInput)));
-            return false;
-        }
-        PlayerQuestData playerData = data.player(player.getUniqueId());
-        int progress = playerData.progressOf(quest.id());
-        PlayerQuestData.CompleteResult result = playerData.complete(quest.id(), quest.required());
-        switch (result) {
-            case ALREADY_COMPLETED -> messages.send(player, "quest-already-completed");
-            case NOT_ACTIVE -> messages.send(player, "quest-not-active");
-            case NOT_READY -> messages.send(player, "quest-not-ready", placeholders(player, quest, progress));
-            case COMPLETED -> {
-                Map<String, String> completion = placeholders(player, quest, quest.required());
-                data.markDirty(player.getUniqueId(), true);
-                dispatchRewards(player, quest, completion);
-                messages.send(player, "quest-completed", completion);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void dispatchRewards(Player player, QuestDefinition quest, Map<String, String> placeholders) {
-        List<String> commands = quest.rewards();
-        if (commands.isEmpty()) {
-            return;
-        }
-        plugin.scheduler().runGlobal(() -> {
-            boolean failed = false;
-            for (String raw : commands) {
-                String command = prepareRewardCommand(raw, placeholders);
-                if (command.isBlank() || command.startsWith("#")) {
-                    continue;
-                }
-                if (command.startsWith("/")) {
-                    command = command.substring(1).trim();
-                }
-                try {
-                    if (!Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)) {
-                        failed = true;
-                        plugin.getLogger().warning("Reward command returned false for quest '" + quest.id() + "': " + command);
-                    }
-                } catch (RuntimeException exception) {
-                    failed = true;
-                    plugin.getLogger().warning("Reward command failed for quest '" + quest.id() + "': " + exception.getMessage());
-                }
-            }
-            if (failed && player.isOnline()) {
-                plugin.scheduler().runEntity(player, () -> messages.send(player, "reward-command-failed"));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
             }
         });
     }
 
-<<<<<<< HEAD
+    private void checkCycleMilestones(Player player, String cycleName) {
+        CycleSettings settings = config.cycle(cycleName);
+        CycleState state = data.cycle(cycleName);
+        if (settings == null || state == null || settings.milestones().isEmpty()) return;
+        int done = completed(cycleName, player.getUniqueId());
+        for (CycleSettings.MilestoneReward milestone : settings.milestones().values()) {
+            if (done < milestone.threshold() || milestone.commands().isEmpty()) continue;
+            String claimKey = "__milestone_" + settings.name() + "_" + milestone.threshold();
+            // Durable reward claim table guarantees each (uuid, claimKey, cycleId) can only be delivered once!
+            deliverBonusSilent(player, state, claimKey, milestone.commands(), () -> {
+                messages.send(player, "milestone-reached", Map.of(
+                        "%cycle_name%", settings.displayName(),
+                        "%milestone%", milestone.title(),
+                        "%amount%", String.valueOf(milestone.threshold())
+                ));
+                SoundUtil.play(player, config.soundFor("milestone-claim"), 0.95F, 1.15F);
+            });
+        }
+    }
+
+    public String nextMilestoneText(String cycleName, UUID uuid) {
+        CycleSettings settings = config.cycle(cycleName);
+        if (settings == null || settings.milestones().isEmpty()) {
+            return messages.rawOr("gui.milestone-none", "Không có");
+        }
+        int done = completed(cycleName, uuid);
+        for (CycleSettings.MilestoneReward milestone : settings.milestones().values()) {
+            if (done < milestone.threshold()) {
+                return done + "/" + milestone.threshold() + " (" + milestone.title() + "&7)";
+            }
+        }
+        return messages.rawOr("gui.milestone-all-done", "&#75FF75Đã đạt tất cả mốc");
+    }
+
     private void failClaimDelivery(RewardClaim claim, Player player, boolean notify, String inFlightKey, String reason) {
         rewardClaimsInFlight.remove(claim.claimId());
         if (inFlightKey != null) claimsInFlight.remove(inFlightKey);
@@ -711,6 +574,7 @@ public final class QuestManager {
                 "%new_quest%", plugin.applyExternalPlaceholders(player, messages.questName(replacement)),
                 "%remaining%", String.valueOf(Math.max(0, free - uses - 1))
         ));
+        SoundUtil.play(player, config.soundFor("quest-reroll"), 0.85F, 1.1F);
         return true;
     }
 
@@ -746,9 +610,18 @@ public final class QuestManager {
         QuestDefinition quest = config.quest(questIdInput);
         if (quest == null || quest.type() != ObjectiveType.ITEM_SUBMIT) return fail(player, "submit-invalid-quest", Map.of());
         CycleState state = data.cycle(quest.cycle());
-        if (state == null || !data.player(player.getUniqueId()).isActive(state.instanceId(), quest.id())) return fail(player, "quest-not-active", Map.of());
+        if (state == null) return fail(player, "quest-not-active", Map.of());
+        PlayerQuestData playerData = data.player(player.getUniqueId());
+        if (!playerData.isActive(state.instanceId(), quest.id())) {
+            CycleSettings settings = config.cycle(quest.cycle());
+            if ((settings != null && settings.autoAccept()) || quest.autoAccept()) {
+                if (!acceptInternal(player, quest.id(), true)) return fail(player, "quest-not-active", Map.of());
+            } else {
+                return fail(player, "quest-not-active", Map.of());
+            }
+        }
         String target = quest.target().toUpperCase(Locale.ROOT);
-        int remainingNeeded = Math.max(0, quest.required() - data.player(player.getUniqueId()).progressOf(state.instanceId(), quest.id()));
+        int remainingNeeded = Math.max(0, quest.required() - playerData.progressOf(state.instanceId(), quest.id()));
         int toRemove = requestedAmount <= 0 ? remainingNeeded : Math.min(remainingNeeded, requestedAmount);
         int available = 0;
         for (ItemStack stack : player.getInventory().getStorageContents()) {
@@ -803,6 +676,10 @@ public final class QuestManager {
         Set<String> aliases = targets == null ? Set.of("ANY") : targets.stream().filter(java.util.Objects::nonNull)
                 .map(value -> value.toUpperCase(Locale.ROOT)).collect(java.util.stream.Collectors.toSet());
         PlayerQuestData playerData = data.player(player.getUniqueId());
+
+        // Auto-accept eligible matching quests for cycles or quests configured with auto-accept: true.
+        autoAcceptMatching(player, playerData, type, aliases, context);
+
         boolean changed = false;
         for (QuestProgressEntry entry : playerData.activeEntries()) {
             QuestDefinition quest = config.quest(entry.questId());
@@ -815,78 +692,35 @@ public final class QuestManager {
             if (!update.changed()) continue;
             changed = true;
             Bukkit.getPluginManager().callEvent(new QuestProgressEvent(player, quest, update.oldProgress(), update.progress()));
+            tracker.updateProgress(player, quest, update.progress(), this);
             if (update.becameReady()) {
                 Bukkit.getPluginManager().callEvent(new QuestReadyEvent(player, quest));
-=======
-    private String prepareRewardCommand(String raw, Map<String, String> placeholders) {
-        String command = raw == null ? "" : raw.trim();
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            command = command.replace(entry.getKey(), entry.getValue() == null ? "" : entry.getValue());
-        }
-        Matcher matcher = RANDOM_RANGE.matcher(command);
-        StringBuffer output = new StringBuffer();
-        while (matcher.find()) {
-            long first;
-            long second;
-            try {
-                first = Long.parseLong(matcher.group(1));
-                second = Long.parseLong(matcher.group(2));
-            } catch (NumberFormatException exception) {
-                matcher.appendReplacement(output, Matcher.quoteReplacement(matcher.group()));
-                continue;
-            }
-            long min = Math.min(first, second);
-            long max = Math.max(first, second);
-            long rolled = rollInclusive(min, max);
-            matcher.appendReplacement(output, Matcher.quoteReplacement(String.valueOf(rolled)));
-        }
-        matcher.appendTail(output);
-        return output.toString();
-    }
-
-    private long rollInclusive(long min, long max) {
-        if (min == max) {
-            return min;
-        }
-        long range = max - min + 1L;
-        if (range > 0L) {
-            return min + ThreadLocalRandom.current().nextLong(range);
-        }
-        // Overflow means the requested interval is larger than Long.MAX_VALUE.
-        // Rejection sampling remains unbiased for that uncommon configuration.
-        long value;
-        do {
-            value = ThreadLocalRandom.current().nextLong();
-        } while (value < min || value > max);
-        return value;
-    }
-
-    public void increment(Player player, ObjectiveType type, String target, int amount) {
-        if (player == null || amount <= 0) {
-            return;
-        }
-        PlayerQuestData playerData = data.player(player.getUniqueId());
-        boolean changed = false;
-        for (String questId : playerData.activeIds()) {
-            QuestDefinition quest = config.quest(questId);
-            if (quest == null || quest.type() != type || !matches(quest.target(), target)) {
-                continue;
-            }
-            PlayerQuestData.ProgressUpdate update = playerData.increment(quest.id(), amount, quest.required());
-            if (!update.changed()) {
-                continue;
-            }
-            changed = true;
-            if (update.becameReady()) {
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
                 messages.send(player, "quest-ready", placeholders(player, quest, update.progress()));
+                SoundUtil.play(player, config.soundFor("quest-ready"), 0.85F, 1.25F);
             } else if (config.sendProgressMessages() && shouldSendProgress(update.oldProgress(), update.progress(), quest.required())) {
                 messages.send(player, "quest-progress", placeholders(player, quest, update.progress()));
             }
-<<<<<<< HEAD
             sendActionBar(player, quest, update.progress());
         }
         if (changed) data.markDirty(player.getUniqueId(), false);
+    }
+
+    private void autoAcceptMatching(Player player, PlayerQuestData playerData, ObjectiveType type,
+                                    Set<String> aliases, QuestProgressContext context) {
+        for (CycleSettings cycle : config.cycles().values()) {
+            if (!cycle.enabled()) continue;
+            CycleState state = data.cycle(cycle.name());
+            if (state == null) continue;
+            if (!cycle.permission().isBlank() && !player.hasPermission(cycle.permission())) continue;
+            for (QuestDefinition quest : quests(player, cycle.name())) {
+                if (!cycle.autoAccept() && !quest.autoAccept()) continue;
+                if (quest.type() != type) continue;
+                if (playerData.isActive(state.instanceId(), quest.id()) || playerData.isCompleted(state.instanceId(), quest.id())) continue;
+                boolean targetMatches = quest.target().equalsIgnoreCase("ANY") || aliases.contains(quest.target().toUpperCase(Locale.ROOT));
+                if (!targetMatches || !matchesFilters(player, quest.filters(), context)) continue;
+                acceptInternal(player, quest.id(), true);
+            }
+        }
     }
 
     private int applyBooster(Player player, String cycleId, String questId, int amount) {
@@ -921,6 +755,7 @@ public final class QuestManager {
         boosterRemainders.remove(uuid);
         insideVisitLocations.remove(uuid);
         cancelCooldowns.remove(uuid);
+        tracker.clear(uuid);
     }
 
     public boolean progressById(Player player, String questIdInput, int amount) {
@@ -932,33 +767,14 @@ public final class QuestManager {
         if (!update.changed()) return false;
         data.markDirty(player.getUniqueId(), false);
         Bukkit.getPluginManager().callEvent(new QuestProgressEvent(player, quest, update.oldProgress(), update.progress()));
+        tracker.updateProgress(player, quest, update.progress(), this);
         if (update.becameReady()) {
             Bukkit.getPluginManager().callEvent(new QuestReadyEvent(player, quest));
-=======
-        }
-        if (changed) {
-            data.markDirty(player.getUniqueId(), false);
-        }
-    }
-
-    public boolean progressById(Player player, String questIdInput, int amount) {
-        QuestDefinition quest = config.quest(questIdInput);
-        if (quest == null || amount <= 0) {
-            return false;
-        }
-        PlayerQuestData playerData = data.player(player.getUniqueId());
-        PlayerQuestData.ProgressUpdate update = playerData.increment(quest.id(), amount, quest.required());
-        if (!update.changed()) {
-            return false;
-        }
-        data.markDirty(player.getUniqueId(), false);
-        if (update.becameReady()) {
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
             messages.send(player, "quest-ready", placeholders(player, quest, update.progress()));
+            SoundUtil.play(player, config.soundFor("quest-ready"), 0.85F, 1.25F);
         } else if (config.sendProgressMessages() && shouldSendProgress(update.oldProgress(), update.progress(), quest.required())) {
             messages.send(player, "quest-progress", placeholders(player, quest, update.progress()));
         }
-<<<<<<< HEAD
         sendActionBar(player, quest, update.progress());
         return true;
     }
@@ -975,35 +791,14 @@ public final class QuestManager {
 
     private boolean shouldSendProgress(int oldValue, int newValue, int required) {
         if (required <= 0) return false;
-=======
-        return true;
-    }
-
-    private boolean shouldSendProgress(int oldValue, int newValue, int required) {
-        if (required <= 0) {
-            return false;
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         int step = config.progressPercentStep();
         int oldPercent = (int) Math.floor(oldValue * 100.0D / required);
         int newPercent = (int) Math.floor(newValue * 100.0D / required);
         return oldPercent / step < newPercent / step;
     }
 
-    private boolean matches(String configured, String actual) {
-<<<<<<< HEAD
-        return configured == null || configured.equalsIgnoreCase("ANY") || actual != null && configured.equalsIgnoreCase(actual);
-=======
-        if (configured == null || configured.equalsIgnoreCase("ANY")) {
-            return true;
-        }
-        return actual != null && configured.equalsIgnoreCase(actual);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
-    }
-
     public Map<String, String> placeholders(Player player, QuestDefinition quest, int progress) {
         Map<String, String> map = new LinkedHashMap<>();
-<<<<<<< HEAD
         PlayerProfile profile = data.player(player.getUniqueId()).profile();
         map.put("%player%", player.getName());
         map.put("%uuid%", player.getUniqueId().toString());
@@ -1012,17 +807,10 @@ public final class QuestManager {
         map.put("%cycle%", quest.cycle());
         CycleSettings cycle = config.cycle(quest.cycle());
         map.put("%cycle_name%", cycle == null ? quest.cycle() : cycle.displayName());
-=======
-        map.put("%player%", player.getName());
-        map.put("%uuid%", player.getUniqueId().toString());
-        map.put("%quest_id%", quest.id());
-        map.put("%quest_name%", messages.questName(quest));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         map.put("%difficulty%", quest.difficulty().key());
-        map.put("%difficulty_name%", messages.difficultyName(quest.difficulty()));
+        map.put("%difficulty_name%", difficultyBadge(quest.difficulty()));
         map.put("%progress%", String.valueOf(progress));
         map.put("%required%", String.valueOf(quest.required()));
-<<<<<<< HEAD
         map.put("%percent%", String.valueOf(Math.min(100, (int) Math.floor(progress * 100.0D / Math.max(1, quest.required())))));
         String questResetTime = resetTimeText(quest.cycle());
         map.put("%reset_time%", questResetTime);
@@ -1032,6 +820,18 @@ public final class QuestManager {
         map.put("%season_level%", String.valueOf(profile.seasonLevel()));
         map.put("%season_xp%", String.valueOf(profile.seasonXp()));
         return map;
+    }
+
+    public String difficultyBadge(Difficulty difficulty) {
+        if (config.resourcePackEnabled() && difficulty != null) {
+            String glyph = switch (difficulty) {
+                case EASY -> "<white><font:koraquest:badges>\uE101</font></white>";
+                case MEDIUM -> "<white><font:koraquest:badges>\uE102</font></white>";
+                case HARD -> "<white><font:koraquest:badges>\uE103</font></white>";
+            };
+            return glyph + " " + messages.difficultyName(difficulty);
+        }
+        return messages.difficultyName(difficulty);
     }
 
     public int completed(String cycleName, UUID uuid) {
@@ -1079,7 +879,8 @@ public final class QuestManager {
             } else if (requirement.regionMatches(true, 0, "papi:", 0, 5)) {
                 passed = evaluateComparison(requirement.substring(5));
             } else {
-                passed = evaluateBoolean(requirement);
+                // Support direct expressions like "%vault_eco_balance% >= 10000" without requiring papi: prefix.
+                passed = evaluateComparison(requirement);
             }
             if (!passed) {
                 if (notify) messages.send(player, "requirement-failed", Map.of("%requirement%", raw));
@@ -1090,19 +891,29 @@ public final class QuestManager {
     }
 
     private boolean evaluateComparison(String expression) {
-        Matcher matcher = NUMBER_COMPARE.matcher(expression);
-        if (!matcher.matches()) return evaluateBoolean(expression);
-        double left = Double.parseDouble(matcher.group(1));
-        double right = Double.parseDouble(matcher.group(3));
-        return switch (matcher.group(2)) {
-            case ">=" -> left >= right;
-            case "<=" -> left <= right;
-            case ">" -> left > right;
-            case "<" -> left < right;
-            case "==" -> Double.compare(left, right) == 0;
-            case "!=" -> Double.compare(left, right) != 0;
-            default -> false;
-        };
+        String trimmed = expression == null ? "" : expression.trim();
+        Matcher numeric = NUMBER_COMPARE.matcher(trimmed);
+        if (numeric.matches()) {
+            double left = Double.parseDouble(numeric.group(1));
+            double right = Double.parseDouble(numeric.group(3));
+            return switch (numeric.group(2)) {
+                case ">=" -> left >= right;
+                case "<=" -> left <= right;
+                case ">" -> left > right;
+                case "<" -> left < right;
+                case "==" -> Double.compare(left, right) == 0;
+                case "!=" -> Double.compare(left, right) != 0;
+                default -> false;
+            };
+        }
+        Matcher strMatch = STRING_COMPARE.matcher(trimmed);
+        if (strMatch.matches()) {
+            String left = strMatch.group(1).trim();
+            String right = strMatch.group(3).trim();
+            boolean eq = left.equalsIgnoreCase(right);
+            return strMatch.group(2).equals("==") == eq;
+        }
+        return evaluateBoolean(trimmed);
     }
 
     private boolean evaluateBoolean(String value) {
@@ -1176,19 +987,43 @@ public final class QuestManager {
     }
 
     private void deliverBonus(Player player, CycleState state, String claimId, List<String> commands) {
+        deliverBonusSilent(player, state, claimId, commands, null);
+    }
+
+    private void deliverBonusSilent(Player player, CycleState state, String claimId, List<String> commands, Runnable onCreatedNew) {
         if (state == null || commands == null || commands.isEmpty()) return;
+        String inFlightKey = player.getUniqueId() + ":" + state.instanceId() + ":" + claimId;
+        if (!claimsInFlight.add(inFlightKey)) return;
         QuestDefinition synthetic = new QuestDefinition(claimId, state.name(), Difficulty.EASY, ObjectiveType.CUSTOM,
                 "ANY", 1, Material.NETHER_STAR, claimId, List.of(), List.of(), commands,
                 QuestFilters.NONE, false, "", 0L, 0, "", "");
-        beginRewardClaim(player, synthetic, state, commands, false, claimId);
+        Map<String, String> completion = placeholders(player, synthetic, 1);
+        List<String> frozen = new ArrayList<>();
+        for (String raw : commands) {
+            String command = prepareRewardCommand(raw, completion, player);
+            if (!command.isBlank() && !command.startsWith("#")) frozen.add(command);
+        }
+        data.createRewardClaim(player.getUniqueId(), claimId, state.name(), state.instanceId(), List.copyOf(frozen))
+                .whenComplete((claim, throwable) -> {
+                    if (throwable != null || claim == null || "DELIVERED".equalsIgnoreCase(claim.status())) {
+                        claimsInFlight.remove(inFlightKey);
+                        return;
+                    }
+                    if (!rewardClaimsInFlight.add(claim.claimId())) {
+                        claimsInFlight.remove(inFlightKey);
+                        return;
+                    }
+                    if (onCreatedNew != null && player.isOnline()) {
+                        plugin.scheduler().runEntity(player, onCreatedNew);
+                    }
+                    plugin.scheduler().runGlobal(() -> deliverClaim(claim, player, synthetic, false, inFlightKey, false));
+                });
     }
 
     private void playCompletionEffects(Player player, QuestDefinition quest) {
         if (!config.guiCompletionAnimation()) return;
-        try {
-            if (!quest.completionSound().isBlank()) player.playSound(player.getLocation(), Sound.valueOf(quest.completionSound().toUpperCase(Locale.ROOT)), 1F, 1F);
-            else player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1.2F);
-        } catch (IllegalArgumentException ignored) { }
+        String soundKey = !quest.completionSound().isBlank() ? quest.completionSound() : config.soundFor("quest-complete");
+        SoundUtil.play(player, soundKey, 0.9F, 1.1F);
         try {
             Particle particle = quest.completionParticle().isBlank() ? Particle.COMPOSTER
                     : Particle.valueOf(quest.completionParticle().toUpperCase(Locale.ROOT));
@@ -1198,13 +1033,32 @@ public final class QuestManager {
 
     private void sendActionBar(Player player, QuestDefinition quest, int progress) {
         if (!config.actionBarTracker()) return;
-        String bar = progressBar(progress, quest.required(), 20);
-        player.sendActionBar(LegacyComponentSerializer.legacySection().deserialize(Text.color("&#7DE2FF" + messages.questName(quest) + " &8» " + bar + " &f" + progress + "&7/&f" + quest.required())));
+        String bar = progressBar(progress, quest.required(), 14);
+        String line = "&#7DE2FF" + messages.questName(quest) + " &8» " + bar + " &f" + progress + "&7/&f" + quest.required();
+        player.sendActionBar(Text.chatComponent(plugin.applyExternalPlaceholders(player, line)));
     }
 
     public String progressBar(int current, int required, int length) {
-        int filled = required <= 0 ? 0 : Math.min(length, (int) Math.round(current * length / (double) required));
-        return "&#75FF75" + "■".repeat(filled) + "&#4A4A4A" + "■".repeat(Math.max(0, length - filled));
+        int safeLen = Math.max(3, length);
+        int filled = required <= 0 ? safeLen : Math.min(safeLen, (int) Math.round(current * safeLen / (double) required));
+        if (config.rspCustomProgressBar()) {
+            StringBuilder sb = new StringBuilder("<white><font:koraquest:badges>");
+            String lf = config.rspProgressSegment("left-full", "\uE201");
+            String le = config.rspProgressSegment("left-empty", "\uE202");
+            String mf = config.rspProgressSegment("mid-full", "\uE203");
+            String me = config.rspProgressSegment("mid-empty", "\uE204");
+            String rf = config.rspProgressSegment("right-full", "\uE205");
+            String re = config.rspProgressSegment("right-empty", "\uE206");
+            for (int i = 0; i < safeLen; i++) {
+                boolean isFull = i < filled;
+                if (i == 0) sb.append(isFull ? lf : le);
+                else if (i == safeLen - 1) sb.append(isFull ? rf : re);
+                else sb.append(isFull ? mf : me);
+            }
+            sb.append("</font></white>");
+            return sb.toString();
+        }
+        return "&#75FF75" + "■".repeat(filled) + "&#4A4A4A" + "■".repeat(Math.max(0, safeLen - filled));
     }
 
     private String prepareRewardCommand(String raw, Map<String, String> placeholders, Player player) {
@@ -1261,12 +1115,5 @@ public final class QuestManager {
             double dz = location.getZ() - z;
             return dx * dx + dy * dy + dz * dz <= radius * radius;
         }
-=======
-        return map;
-    }
-
-    public void removeQuest(String id) {
-        data.removeQuestEverywhere(id.toLowerCase(Locale.ROOT));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 }

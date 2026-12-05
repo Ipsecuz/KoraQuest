@@ -7,6 +7,7 @@ import dev.ipseucz.koraquest.config.QuestConfig;
 import dev.ipseucz.koraquest.cycle.CycleSettings;
 import dev.ipseucz.koraquest.cycle.CycleState;
 import dev.ipseucz.koraquest.data.PlayerQuestData;
+import dev.ipseucz.koraquest.model.ObjectiveType;
 import dev.ipseucz.koraquest.model.QuestDefinition;
 import dev.ipseucz.koraquest.util.Text;
 import org.bukkit.Bukkit;
@@ -14,7 +15,6 @@ import org.bukkit.entity.Player;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -51,7 +51,10 @@ public final class BedrockFormService {
 
     public boolean open(Player player) {
         if (!isBedrock(player)) return false;
-        List<CycleSettings> enabled = config.cycles().values().stream().filter(CycleSettings::enabled).toList();
+        List<CycleSettings> enabled = config.cycles().values().stream()
+                .filter(CycleSettings::enabled)
+                .filter(cycle -> cycle.permission().isBlank() || player.hasPermission(cycle.permission()))
+                .toList();
         if (enabled.size() <= 1) {
             openQuestList(player, enabled.isEmpty() ? "daily" : enabled.getFirst().name(), 0, View.ALL);
         } else {
@@ -65,12 +68,12 @@ public final class BedrockFormService {
         try {
             Object builder = simpleBuilder();
             call(builder, "title", clean(messages.raw("bedrock.cycles.title")));
-            StringBuilder content = new StringBuilder(clean(messages.raw("bedrock.cycles.content")));
+            call(builder, "content", clean(messages.raw("bedrock.cycles.content")));
             for (CycleSettings settings : cycles) {
-                call(builder, "button", clean(settings.displayName()) + "\n" + clean(manager.resetTimeText(settings.name())));
+                String label = clean(settings.displayName()) + "\n" + clean(manager.resetTimeText(settings.name()));
+                addButton(builder, label, settings.bedrockIcon());
                 actions.add(() -> openQuestList(player, settings.name(), 0, View.ALL));
             }
-            call(builder, "content", content.toString());
             attachHandler(builder, response -> plugin.scheduler().runEntity(player, () -> runSelected(response, actions)));
             send(player, call(builder, "build"));
         } catch (Throwable throwable) {
@@ -102,7 +105,7 @@ public final class BedrockFormService {
                 int progress = manager.progress(player.getUniqueId(), quest.id());
                 String status = localizedStatus(manager.status(player.getUniqueId(), quest.id()));
                 String label = clean(messages.questName(quest)) + "\n" + progress + "/" + quest.required() + " • " + clean(status);
-                call(builder, "button", label);
+                addButton(builder, label, quest.bedrockIcon());
                 actions.add(() -> openQuest(player, quest, page, view));
             }
             if (page > 0) {
@@ -120,7 +123,10 @@ public final class BedrockFormService {
             actions.add(() -> { manager.claimAll(player, cycle); openQuestList(player, cycle, page, view); });
             if (config.cycles().size() > 1) {
                 call(builder, "button", clean(messages.raw("bedrock.buttons.cycles")));
-                actions.add(() -> openCycleList(player, config.cycles().values().stream().filter(CycleSettings::enabled).toList()));
+                actions.add(() -> openCycleList(player, config.cycles().values().stream()
+                        .filter(CycleSettings::enabled)
+                        .filter(c -> c.permission().isBlank() || player.hasPermission(c.permission()))
+                        .toList()));
             }
             attachHandler(builder, response -> plugin.scheduler().runEntity(player, () -> runSelected(response, actions)));
             send(player, call(builder, "build"));
@@ -145,11 +151,15 @@ public final class BedrockFormService {
             for (String line : quest.lore()) {
                 content.append(clean(plugin.applyExternalPlaceholders(player, Text.placeholders(line, placeholders)))).append('\n');
             }
-            content.append("\nLoại nhiệm vụ: ").append(clean(placeholders.get("%cycle_name%")))
-                    .append("\nĐộ khó: ").append(clean(placeholders.get("%difficulty_name%")))
-                    .append("\nThời gian còn lại: ").append(clean(placeholders.get("%quest_reset_time%")))
-                    .append("\nTiến độ: ").append(progress).append('/').append(quest.required()).append('\n')
-                    .append(strip(manager.progressBar(progress, quest.required(), 18)));
+            String lblCycle = clean(messages.rawOr("bedrock.labels.cycle", "Cycle"));
+            String lblDiff = clean(messages.rawOr("bedrock.labels.difficulty", "Difficulty"));
+            String lblTime = clean(messages.rawOr("bedrock.labels.time", "Time remaining"));
+            String lblProg = clean(messages.rawOr("bedrock.labels.progress", "Progress"));
+            content.append('\n').append(lblCycle).append(": ").append(clean(placeholders.get("%cycle_name%")))
+                    .append('\n').append(lblDiff).append(": ").append(clean(placeholders.get("%difficulty_name%")))
+                    .append('\n').append(lblTime).append(": ").append(clean(placeholders.get("%quest_reset_time%")))
+                    .append('\n').append(lblProg).append(": ").append(progress).append('/').append(quest.required()).append('\n')
+                    .append(plainProgressBar(progress, quest.required(), 18));
             call(builder, "content", content.toString());
             List<Runnable> actions = new ArrayList<>();
             if (completed) {
@@ -159,13 +169,21 @@ public final class BedrockFormService {
                 call(builder, "button", clean(messages.raw("bedrock.buttons.claim")));
                 actions.add(() -> { manager.complete(player, quest.id()); openQuestList(player, quest.cycle(), page, view); });
             } else if (active) {
+                if (quest.type() == ObjectiveType.ITEM_SUBMIT) {
+                    call(builder, "button", clean(messages.rawOr("bedrock.buttons.submit", "Submit items")));
+                    actions.add(() -> { manager.submitItems(player, quest.id(), Integer.MAX_VALUE); openQuest(player, quest, page, view); });
+                }
+                boolean pinned = manager.tracker().isPinned(player.getUniqueId(), quest.id());
+                call(builder, "button", clean(messages.rawOr(pinned ? "bedrock.buttons.unpin" : "bedrock.buttons.pin",
+                        pinned ? "Unpin quest" : "Pin to BossBar")));
+                actions.add(() -> { manager.pinQuest(player, quest.id()); openQuest(player, quest, page, view); });
                 call(builder, "button", clean(messages.raw("bedrock.buttons.cancel")));
                 actions.add(() -> { manager.cancel(player, quest.id()); openQuestList(player, quest.cycle(), page, view); });
             } else {
                 call(builder, "button", clean(messages.raw("bedrock.buttons.accept")));
                 actions.add(() -> { manager.accept(player, quest.id()); openQuestList(player, quest.cycle(), page, view); });
             }
-            if (!completed && quest.rerollable() && config.rerollEnabled()) {
+            if (!completed && !active && quest.rerollable() && config.rerollEnabled()) {
                 call(builder, "button", clean(messages.raw("bedrock.buttons.reroll")));
                 actions.add(() -> { manager.reroll(player, quest.id()); openQuestList(player, quest.cycle(), page, view); });
             }
@@ -178,14 +196,34 @@ public final class BedrockFormService {
         }
     }
 
+    private void addButton(Object builder, String label, String iconSpec) throws Exception {
+        if (iconSpec != null && !iconSpec.isBlank()) {
+            try {
+                Class<?> typeEnum = Class.forName("org.geysermc.cumulus.util.FormImage$Type");
+                boolean isUrl = iconSpec.startsWith("http://") || iconSpec.startsWith("https://");
+                Object imgType = Enum.valueOf(typeEnum.asSubclass(Enum.class), isUrl ? "URL" : "PATH");
+                call(builder, "button", label, imgType, iconSpec);
+                return;
+            } catch (Throwable ignored) {
+                // Fall back to plain button without icon if Cumulus version differs.
+            }
+        }
+        call(builder, "button", label);
+    }
+
+    private String plainProgressBar(int current, int required, int length) {
+        int filled = required <= 0 ? length : Math.min(length, (int) Math.round(current * length / (double) required));
+        return "[" + "■".repeat(filled) + "□".repeat(Math.max(0, length - filled)) + "]";
+    }
+
     private String localizedStatus(String status) {
         String key = status == null ? "unavailable" : status.toLowerCase(Locale.ROOT);
         String fallback = switch (key) {
-            case "completed" -> "Đã hoàn thành";
-            case "ready" -> "Sẵn sàng nhận";
-            case "active" -> "Đang làm";
-            case "available" -> "Khả dụng";
-            default -> "Không khả dụng";
+            case "completed" -> "Completed";
+            case "ready" -> "Ready to claim";
+            case "active" -> "Active";
+            case "available" -> "Available";
+            default -> "Unavailable";
         };
         return messages.rawOr("gui.status." + key, fallback);
     }
@@ -193,11 +231,11 @@ public final class BedrockFormService {
     private String localizedFilter(View view) {
         String key = view.name().toLowerCase(Locale.ROOT);
         String fallback = switch (view) {
-            case ALL -> "Tất cả";
-            case AVAILABLE -> "Khả dụng";
-            case ACTIVE -> "Đang làm";
-            case READY -> "Sẵn sàng";
-            case COMPLETED -> "Hoàn thành";
+            case ALL -> "All";
+            case AVAILABLE -> "Available";
+            case ACTIVE -> "Active";
+            case READY -> "Ready";
+            case COMPLETED -> "Completed";
         };
         return messages.rawOr("gui.filters." + key, fallback);
     }
@@ -277,8 +315,7 @@ public final class BedrockFormService {
         throw new NoSuchMethodException(target.getClass().getName() + "." + name);
     }
 
-    private String clean(String input) { return strip(Text.color(input == null ? "" : input)); }
-    private String strip(String input) { return input == null ? "" : input.replaceAll("(?i)§[0-9A-FK-ORX]", ""); }
+    private String clean(String input) { return Text.plain(input == null ? "" : input); }
 
     private void warnOnce(Throwable throwable) {
         if (warned) return;

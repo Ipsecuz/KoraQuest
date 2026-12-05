@@ -25,14 +25,13 @@ public final class KoraQuestExpansion extends PlaceholderExpansion {
 
     @Override public @NotNull String getIdentifier() { return "koraquest"; }
     @Override public @NotNull String getAuthor() { return "Ipsecuz_"; }
-    @Override public @NotNull String getVersion() { return plugin.getDescription().getVersion(); }
+    @Override public @NotNull String getVersion() { return plugin.getPluginMeta().getVersion(); }
     @Override public boolean persist() { return true; }
 
     @Override
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
         String key = params.toLowerCase(Locale.ROOT);
         UUID uuid = player == null ? null : player.getUniqueId();
-        // Placeholder requests can run very frequently. Never block their thread on database I/O.
         PlayerQuestData data = uuid == null ? null : manager.playerDataService().cachedPlayer(uuid);
         PlayerProfile profile = data == null ? PlayerProfile.EMPTY : data.profile();
 
@@ -49,9 +48,34 @@ public final class KoraQuestExpansion extends PlaceholderExpansion {
         if (key.equals("season_xp")) return String.valueOf(profile.seasonXp());
         if (key.equals("season_next_level_xp")) return String.valueOf((profile.seasonLevel() + 1L) * plugin.questConfig().seasonXpPerLevel());
 
+        // Pinned quest placeholders for TAB / Scoreboard integration
+        if (key.startsWith("pinned_")) {
+            return pinnedPlaceholder(key, uuid, data);
+        }
+
         String cycleValue = cyclePlaceholder(key, uuid, data);
         if (cycleValue != null) return cycleValue;
         return questPlaceholder(key, data);
+    }
+
+    private String pinnedPlaceholder(String key, UUID uuid, PlayerQuestData data) {
+        String pinnedId = manager.tracker().pinnedQuestId(uuid);
+        if (pinnedId.isBlank()) {
+            return key.equals("pinned_progress") || key.equals("pinned_required") || key.equals("pinned_percent") ? "0" : "";
+        }
+        QuestDefinition quest = manager.getQuest(pinnedId).orElse(null);
+        if (quest == null) return "";
+        dev.ipseucz.koraquest.cycle.CycleState state = manager.playerDataService().cycle(quest.cycle());
+        int progress = data == null || state == null ? 0 : data.progressOf(state.instanceId(), quest.id());
+        return switch (key) {
+            case "pinned_id" -> quest.id();
+            case "pinned_name" -> plugin.messages().questName(quest);
+            case "pinned_progress" -> String.valueOf(progress);
+            case "pinned_required" -> String.valueOf(quest.required());
+            case "pinned_percent" -> String.valueOf(Math.min(100, (int) Math.floor(progress * 100D / Math.max(1, quest.required()))));
+            case "pinned_bar" -> manager.progressBar(progress, quest.required(), 10);
+            default -> null;
+        };
     }
 
     private String cyclePlaceholder(String key, UUID uuid, PlayerQuestData data) {
@@ -66,6 +90,7 @@ public final class KoraQuestExpansion extends PlaceholderExpansion {
                 case "active" -> data == null ? "0" : String.valueOf(data.activeCount(cycle.name()));
                 case "reset_time" -> manager.resetTimeText(cycle.name());
                 case "cycle_id" -> manager.playerDataService().cycleId(cycle.name());
+                case "next_milestone" -> uuid == null ? "" : manager.nextMilestoneText(cycle.name(), uuid);
                 default -> null;
             };
         }
@@ -92,6 +117,7 @@ public final class KoraQuestExpansion extends PlaceholderExpansion {
         }
         return null;
     }
+
     private int completed(String cycleName, PlayerQuestData data) {
         dev.ipseucz.koraquest.cycle.CycleState state = manager.playerDataService().cycle(cycleName);
         if (data == null || state == null) return 0;
@@ -110,5 +136,4 @@ public final class KoraQuestExpansion extends PlaceholderExpansion {
         if (data.isActive(state.instanceId(), quest.id())) return "ACTIVE";
         return "AVAILABLE";
     }
-
 }

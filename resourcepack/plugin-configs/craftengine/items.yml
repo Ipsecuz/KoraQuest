@@ -1,0 +1,144 @@
+# KoraQuest 1.2.0 - Official CraftEngine Item Definitions (MC 1.21.11)
+# Drop 'CraftEngine/resources/koraquest' into plugins/CraftEngine/resources/ and run: /ce reload all
+items:
+  koraquest:kq_invisible:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Invisible Slot Filler"
+      hide-tooltip: true
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/invisible"
+  koraquest:kq_btn_prev:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Previous Page Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_prev"
+  koraquest:kq_btn_next:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Next Page Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_next"
+  koraquest:kq_btn_filter:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Filter Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_filter"
+  koraquest:kq_btn_sort:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Sort Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_sort"
+  koraquest:kq_btn_search:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Search Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_search"
+  koraquest:kq_btn_claim_all:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Claim All Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_claim_all"
+  koraquest:kq_btn_info:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Cycle Info Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_info"
+  koraquest:kq_btn_confirm_yes:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Confirm Cancel Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_confirm_yes"
+  koraquest:kq_btn_confirm_no:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Go Back Button"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/btn_confirm_no"
+  koraquest:kq_tab_daily_on:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Daily Tab (Selected)"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_daily_on"
+  koraquest:kq_tab_daily_off:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Daily Tab"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_daily_off"
+  koraquest:kq_tab_weekly_on:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Weekly Tab (Selected)"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_weekly_on"
+  koraquest:kq_tab_weekly_off:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Weekly Tab"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_weekly_off"
+  koraquest:kq_tab_monthly_on:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Monthly Tab (Selected)"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_monthly_on"
+  koraquest:kq_tab_monthly_off:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Monthly Tab"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_monthly_off"
+  koraquest:kq_tab_seasonal_on:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Seasonal Tab (Selected)"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_seasonal_on"
+  koraquest:kq_tab_seasonal_off:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Seasonal Tab"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/tab_seasonal_off"
+  koraquest:kq_status_ready:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Quest Ready Badge"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/status_ready"
+  koraquest:kq_status_completed:
+    material: minecraft:paper
+    data:
+      item-name: "<white>Quest Completed Badge"
+    model:
+      type: minecraft:model
+      path: "koraquest:item/ui/status_completed"

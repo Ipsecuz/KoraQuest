@@ -70,7 +70,7 @@ public final class QuestEditor implements Listener {
         int maxPage = Math.max(0, (quests.size() - 1) / pageSize);
         int page = Math.max(0, Math.min(requestedPage, maxPage));
         EditorHolder holder = new EditorHolder(player.getUniqueId(), Mode.LIST, null, page);
-        Inventory inventory = Bukkit.createInventory(holder, 54, Text.color(messages.raw("editor.list-title")));
+        Inventory inventory = Bukkit.createInventory(holder, 54, Text.chatComponent(messages.raw("editor.list-title")));
         holder.inventory = inventory;
         int from = page * pageSize;
         int to = Math.min(quests.size(), from + pageSize);
@@ -89,7 +89,7 @@ public final class QuestEditor implements Listener {
 
     private void openEdit(Player player, QuestDefinition quest) {
         EditorHolder holder = new EditorHolder(player.getUniqueId(), Mode.EDIT, quest.id(), 0);
-        Inventory inventory = Bukkit.createInventory(holder, 45, Text.color(messages.raw("editor.edit-title").replace("%quest_id%", quest.id())));
+        Inventory inventory = Bukkit.createInventory(holder, 45, Text.chatComponent(messages.raw("editor.edit-title").replace("%quest_id%", quest.id())));
         holder.inventory = inventory;
         ItemStack filler = new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).name(" ").build();
         for (int slot = 0; slot < inventory.getSize(); slot++) inventory.setItem(slot, filler);
@@ -115,7 +115,10 @@ public final class QuestEditor implements Listener {
         set(inventory, holder, 32, Field.VALIDATE, Material.KNOWLEDGE_BOOK, quest.id());
         set(inventory, holder, 33, Field.TEST_REWARD, Material.DISPENSER, quest.id());
         set(inventory, holder, 34, Field.DELETE, Material.BARRIER, quest.id());
+        set(inventory, holder, 38, Field.ITEM_MODEL, Material.ITEM_FRAME, quest.itemModel().isBlank() ? "-" : quest.itemModel());
+        set(inventory, holder, 39, Field.TOOLTIP_STYLE, Material.PAINTING, quest.tooltipStyle().isBlank() ? "-" : quest.tooltipStyle());
         set(inventory, holder, 40, Field.BACK, Material.ARROW, "");
+        set(inventory, holder, 41, Field.AUTO_ACCEPT, Material.REDSTONE_TORCH, String.valueOf(quest.autoAccept()));
         player.openInventory(inventory);
     }
 
@@ -169,6 +172,7 @@ public final class QuestEditor implements Listener {
             case CYCLE -> cycleField(player, quest);
             case DIFFICULTY -> enumField(player, quest, field);
             case REROLLABLE -> update(player, quest.id(), "rerollable", !quest.rerollable());
+            case AUTO_ACCEPT -> update(player, quest.id(), "auto-accept", !quest.autoAccept());
             case PREVIEW -> preview(player, quest);
             case VALIDATE -> validateQuest(player, quest);
             case TEST_REWARD -> manager.testRewards(player, quest.id());
@@ -228,6 +232,8 @@ public final class QuestEditor implements Listener {
                     return;
                 }
                 case MATERIAL -> update(player, prompt.questId(), "material", requireMaterial(input).name());
+                case ITEM_MODEL -> update(player, prompt.questId(), "item-model", input.equals("-") ? "" : input);
+                case TOOLTIP_STYLE -> update(player, prompt.questId(), "tooltip-style", input.equals("-") ? "" : input);
                 case TITLE -> update(player, prompt.questId(), "title", input);
                 case LORE -> update(player, prompt.questId(), "lore", splitList(input));
                 case TYPE -> {
@@ -331,7 +337,7 @@ public final class QuestEditor implements Listener {
     @EventHandler public void onQuit(PlayerQuitEvent event) { prompts.remove(event.getPlayer().getUniqueId()); }
 
     private enum Mode { LIST, EDIT }
-    private enum Field { CREATE, CYCLE, MATERIAL, TITLE, LORE, TYPE, TARGET, REQUIRED, FILTERS, REQUIREMENTS, REWARDS, PERMISSION, COOLDOWN, EFFECTS, SEASON_XP, DIFFICULTY, REROLLABLE, CLONE, PREVIEW, VALIDATE, TEST_REWARD, DELETE, BACK }
+    private enum Field { CREATE, CYCLE, MATERIAL, ITEM_MODEL, TOOLTIP_STYLE, AUTO_ACCEPT, TITLE, LORE, TYPE, TARGET, REQUIRED, FILTERS, REQUIREMENTS, REWARDS, PERMISSION, COOLDOWN, EFFECTS, SEASON_XP, DIFFICULTY, REROLLABLE, CLONE, PREVIEW, VALIDATE, TEST_REWARD, DELETE, BACK }
     private record Prompt(String questId, Field field) { }
     private static final class EditorHolder implements InventoryHolder {
         private final UUID owner; private final Mode mode; private final String questId; private final int page;

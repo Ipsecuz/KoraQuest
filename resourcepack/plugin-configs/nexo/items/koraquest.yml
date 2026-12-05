@@ -1,0 +1,184 @@
+# KoraQuest 1.2.0 - Official Nexo Item Definitions (MC 1.21.11)
+# Drop 'Nexo/' into plugins/ and run: /nexo reload all
+# Then enable resource-pack.enabled: true in plugins/KoraQuest/config.yml
+
+kq_invisible:
+  itemname: "<white>Invisible Slot Filler"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/invisible"
+  Components:
+    item_model: "koraquest:ui/invisible"
+    hide_tooltip: true
+
+kq_btn_prev:
+  itemname: "<white>Previous Page Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_prev"
+  Components:
+    item_model: "koraquest:ui/btn_prev"
+
+kq_btn_next:
+  itemname: "<white>Next Page Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_next"
+  Components:
+    item_model: "koraquest:ui/btn_next"
+
+kq_btn_filter:
+  itemname: "<white>Filter Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_filter"
+  Components:
+    item_model: "koraquest:ui/btn_filter"
+
+kq_btn_sort:
+  itemname: "<white>Sort Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_sort"
+  Components:
+    item_model: "koraquest:ui/btn_sort"
+
+kq_btn_search:
+  itemname: "<white>Search Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_search"
+  Components:
+    item_model: "koraquest:ui/btn_search"
+
+kq_btn_claim_all:
+  itemname: "<white>Claim All Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_claim_all"
+  Components:
+    item_model: "koraquest:ui/btn_claim_all"
+
+kq_btn_info:
+  itemname: "<white>Cycle Info Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_info"
+  Components:
+    item_model: "koraquest:ui/btn_info"
+
+kq_btn_confirm_yes:
+  itemname: "<white>Confirm Cancel Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_confirm_yes"
+  Components:
+    item_model: "koraquest:ui/btn_confirm_yes"
+
+kq_btn_confirm_no:
+  itemname: "<white>Go Back Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_confirm_no"
+  Components:
+    item_model: "koraquest:ui/btn_confirm_no"
+
+kq_tab_daily_on:
+  itemname: "<white>Daily Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_daily_on"
+  Components:
+    item_model: "koraquest:ui/tab_daily_on"
+
+kq_tab_daily_off:
+  itemname: "<white>Daily Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_daily_off"
+  Components:
+    item_model: "koraquest:ui/tab_daily_off"
+
+kq_tab_weekly_on:
+  itemname: "<white>Weekly Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_weekly_on"
+  Components:
+    item_model: "koraquest:ui/tab_weekly_on"
+
+kq_tab_weekly_off:
+  itemname: "<white>Weekly Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_weekly_off"
+  Components:
+    item_model: "koraquest:ui/tab_weekly_off"
+
+kq_tab_monthly_on:
+  itemname: "<white>Monthly Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_monthly_on"
+  Components:
+    item_model: "koraquest:ui/tab_monthly_on"
+
+kq_tab_monthly_off:
+  itemname: "<white>Monthly Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_monthly_off"
+  Components:
+    item_model: "koraquest:ui/tab_monthly_off"
+
+kq_tab_seasonal_on:
+  itemname: "<white>Seasonal Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_seasonal_on"
+  Components:
+    item_model: "koraquest:ui/tab_seasonal_on"
+
+kq_tab_seasonal_off:
+  itemname: "<white>Seasonal Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_seasonal_off"
+  Components:
+    item_model: "koraquest:ui/tab_seasonal_off"
+
+kq_status_ready:
+  itemname: "<white>Quest Ready Badge"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/status_ready"
+  Components:
+    item_model: "koraquest:ui/status_ready"
+
+kq_status_completed:
+  itemname: "<white>Quest Completed Badge"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/status_completed"
+  Components:
+    item_model: "koraquest:ui/status_completed"

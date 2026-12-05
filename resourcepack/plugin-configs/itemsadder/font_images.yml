@@ -1,0 +1,53 @@
+# KoraQuest 1.2.0 - Official ItemsAdder Font Images
+# Usage in chat/menus: :kq_badge_easy:, :kq_icon_streak:, etc.
+info:
+  namespace: koraquest
+font_images:
+  kq_badge_easy:
+    path: "font/badges/badge_easy.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_medium:
+    path: "font/badges/badge_medium.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_hard:
+    path: "font/badges/badge_hard.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_daily:
+    path: "font/badges/badge_daily.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_weekly:
+    path: "font/badges/badge_weekly.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_monthly:
+    path: "font/badges/badge_monthly.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_seasonal:
+    path: "font/badges/badge_seasonal.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_ready:
+    path: "font/badges/badge_ready.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_done:
+    path: "font/badges/badge_done.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_badge_pin:
+    path: "font/badges/badge_pin.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_icon_streak:
+    path: "font/badges/icon_streak.png"
+    scale_ratio: 9
+    y_position: 8
+  kq_icon_season:
+    path: "font/badges/icon_season.png"
+    scale_ratio: 9
+    y_position: 8

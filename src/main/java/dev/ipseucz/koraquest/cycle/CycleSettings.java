@@ -1,11 +1,14 @@
 package dev.ipseucz.koraquest.cycle;
 
 import dev.ipseucz.koraquest.model.Difficulty;
+import org.bukkit.Material;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -26,7 +29,16 @@ public record CycleSettings(
         LocalTime time,
         long intervalMillis,
         long historyRetentionMillis,
-        String displayName
+        String displayName,
+        boolean autoAccept,
+        Material iconMaterial,
+        String itemModel,
+        String selectedItemModel,
+        int customModelData,
+        int selectedCustomModelData,
+        String guiTitle,
+        String bedrockIcon,
+        Map<Integer, MilestoneReward> milestones
 ) {
     public CycleSettings {
         name = normalize(name);
@@ -45,6 +57,26 @@ public record CycleSettings(
         intervalMillis = Math.max(60_000L, intervalMillis);
         historyRetentionMillis = Math.max(86_400_000L, historyRetentionMillis);
         displayName = displayName == null || displayName.isBlank() ? name : displayName;
+        iconMaterial = iconMaterial == null || iconMaterial.isAir() ? Material.ENDER_PEARL : iconMaterial;
+        itemModel = itemModel == null ? "" : itemModel.trim();
+        selectedItemModel = selectedItemModel == null ? "" : selectedItemModel.trim();
+        customModelData = Math.max(0, customModelData);
+        selectedCustomModelData = Math.max(0, selectedCustomModelData);
+        guiTitle = guiTitle == null ? "" : guiTitle;
+        bedrockIcon = bedrockIcon == null ? "" : bedrockIcon.trim();
+        milestones = milestones == null ? Map.of() : immutableMilestones(milestones);
+    }
+
+    /** Backwards-compatible v1.1 constructor. */
+    public CycleSettings(String name, boolean enabled, String permission, int activeLimit,
+                         SelectionMode selectionMode, int totalQuests,
+                         Map<Difficulty, Integer> amounts, Map<Difficulty, Integer> weights,
+                         ResetType resetType, String cron, ZoneId timezone, DayOfWeek weekDay,
+                         int monthDay, LocalTime time, long intervalMillis, long historyRetentionMillis,
+                         String displayName) {
+        this(name, enabled, permission, activeLimit, selectionMode, totalQuests, amounts, weights,
+                resetType, cron, timezone, weekDay, monthDay, time, intervalMillis, historyRetentionMillis,
+                displayName, false, Material.ENDER_PEARL, "", "", 0, 0, "", "", Map.of());
     }
 
     public int amount(Difficulty difficulty) {
@@ -65,6 +97,23 @@ public record CycleSettings(
             copy.put(difficulty, source == null ? fallback : source.getOrDefault(difficulty, fallback));
         }
         return Map.copyOf(copy);
+    }
+
+    private static Map<Integer, MilestoneReward> immutableMilestones(Map<Integer, MilestoneReward> source) {
+        Map<Integer, MilestoneReward> sorted = new LinkedHashMap<>();
+        source.entrySet().stream()
+                .filter(entry -> entry.getKey() != null && entry.getKey() > 0 && entry.getValue() != null)
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> sorted.put(entry.getKey(), entry.getValue()));
+        return java.util.Collections.unmodifiableMap(sorted);
+    }
+
+    public record MilestoneReward(int threshold, String title, List<String> commands) {
+        public MilestoneReward {
+            threshold = Math.max(1, threshold);
+            title = title == null || title.isBlank() ? "Milestone " + threshold : title;
+            commands = commands == null ? List.of() : List.copyOf(commands);
+        }
     }
 
     public enum SelectionMode {

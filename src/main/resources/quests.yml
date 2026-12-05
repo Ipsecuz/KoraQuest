@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-# KoraQuest 1.1 - Quest Definitions
+# KoraQuest 1.2.0 - Quest Definitions
 # Author: Ipsecuz_
 #
 # Mỗi quest thuộc một cycle độc lập: daily, weekly, monthly, seasonal hoặc cycle custom
@@ -14,17 +13,24 @@
 # TRADE_VILLAGER, REPAIR, ANVIL, SMITHING, STONECUT, LOOT_CHEST và CUSTOM.
 #
 # VOTE tự hook VotingPlugin/NuVotifier khi có plugin tương thích.
-# MONEY_EARN/MONEY_SPEND theo dõi Vault và PlayerPoints bằng snapshot định kỳ.
-# CUSTOM có thể nhận tiến độ từ API, admin command, mcMMO và Jobs Reborn.
+# MONEY_EARN/MONEY_SPEND theo dõi Vault, PlayerPoints và CoinsEngine bằng snapshot định kỳ.
+# CUSTOM có thể nhận tiến độ từ API, admin command, mcMMO (MCMMO:<skill>), Jobs (JOBS:<job>) và ExcellentCrates (CRATE:<id>).
 #
 # Optional fields:
 #   cycle: daily
+#   auto-accept: false
+#   icon: 'itemsadder:my_ns:item' # hoặc nexo:<id>, oraxen:<id>, craftengine:<id>, head:<base64>
+#   item-model: 'koraquest:ui/custom_icon'
+#   custom-model-data: 0
+#   tooltip-style: 'koraquest:hard'
+#   bedrock-icon: 'textures/items/diamond_sword'
 #   permission: koraquest.quest.example
 #   cooldown-seconds: 0
 #   rerollable: true
 #   season-xp: 0
 #   requirements:
 #     - '%vault_eco_balance% >= 10000'
+#     - 'permission:vip.quests'
 #   filters:
 #     worlds: [survival]
 #     min-y: -64
@@ -35,14 +41,10 @@
 #     regions: [mine]
 #     require-own-island: false
 #     require-own-plot: false
-#   location:
-#     world: world
-#     x: 0
-#     y: 64
-#     z: 0
+#     location: 'world:0:64:0'
 #     radius: 5
 #   completion:
-#     sound: ENTITY_PLAYER_LEVELUP
+#     sound: 'koraquest:quest.complete' # hỗ trợ cả vanilla (ENTITY_PLAYER_LEVELUP) và RSP namespaced
 #     particle: TOTEM_OF_UNDYING
 #
 # rewards là danh sách console command và được đóng băng vào durable reward claim.
@@ -88,20 +90,6 @@ bundled-packs:
 quests:
   easy_zombie_cleaner:
     cycle: daily
-=======
-# KoraQuest - Quest Definitions
-# Built-in types: KILL, BREAK, PLACE, CRAFT, FISH, ENCHANT, BREED, TAME, CONSUME, SMELT, SHEAR, CUSTOM
-# CUSTOM can represent any objective. Progress it with:
-# /quest admin progress <player> <quest-id> [amount]
-# Every quest title, lore and reward command is configured directly here.
-# rewards: is only a list of custom console commands. KoraQuest does not require Vault or a specific economy/crate plugin.
-# Supported placeholders: %player%, %uuid%, %quest_id%, %quest_name%, %difficulty%, %difficulty_name%, %progress%, %required%
-# Optional random number syntax inside a command: {random:min-max}
-# Example: 'eco give %player% {random:100000-200000}'
-
-quests:
-  easy_zombie_cleaner:
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: KILL
     target: ZOMBIE
@@ -115,10 +103,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_skeleton_guard:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: KILL
     target: SKELETON
@@ -132,10 +117,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_stone_miner:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: BREAK
     target: STONE
@@ -149,10 +131,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_cobble_worker:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: BREAK
     target: COBBLESTONE
@@ -166,10 +145,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_oak_logger:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: BREAK
     target: OAK_LOG
@@ -183,10 +159,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_coal_runner:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: BREAK
     target: COAL_ORE
@@ -200,10 +173,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_fisher:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: FISH
     target: ANY
@@ -217,10 +187,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_torch_builder:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: PLACE
     target: TORCH
@@ -234,10 +201,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_bread_baker:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: CRAFT
     target: BREAD
@@ -251,10 +215,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   easy_farmer:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: easy
     type: BREAK
     target: WHEAT
@@ -268,10 +229,7 @@ quests:
       - 'eco give %player% {random:100000-200000}'
       - 'mc give %player% 50'
   medium_zombie_hunter:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: KILL
     target: ZOMBIE
@@ -285,10 +243,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_creeper_control:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: KILL
     target: CREEPER
@@ -302,10 +257,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_iron_miner:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: BREAK
     target: IRON_ORE
@@ -319,10 +271,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_diamond_spark:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: BREAK
     target: DIAMOND_ORE
@@ -336,10 +285,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_deepslate_grind:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: BREAK
     target: DEEPSLATE
@@ -353,10 +299,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_enderman_watch:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: KILL
     target: ENDERMAN
@@ -370,10 +313,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_fishing_trip:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: FISH
     target: ANY
@@ -387,10 +327,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_lantern_path:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: PLACE
     target: LANTERN
@@ -404,10 +341,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_golden_cook:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: CRAFT
     target: GOLDEN_APPLE
@@ -421,10 +355,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   medium_enchanter:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: medium
     type: ENCHANT
     target: ANY
@@ -438,10 +369,7 @@ quests:
       - 'eco give %player% {random:500000-1000000}'
       - 'mc give %player% 150'
   hard_blaze_slayer:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: KILL
     target: BLAZE
@@ -455,10 +383,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_wither_guard:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: KILL
     target: WITHER_SKELETON
@@ -472,10 +397,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_ancient_debris:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: BREAK
     target: ANCIENT_DEBRIS
@@ -489,10 +411,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_ender_trial:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: KILL
     target: ENDERMAN
@@ -506,10 +425,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_piglin_farm:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: KILL
     target: PIGLIN
@@ -523,10 +439,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_diamond_rush:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: BREAK
     target: DIAMOND_ORE
@@ -540,10 +453,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_netherite_forge:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: CRAFT
     target: NETHERITE_INGOT
@@ -557,10 +467,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_master_enchanter:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: ENCHANT
     target: ANY
@@ -574,10 +481,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_deep_fishing:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: FISH
     target: ANY
@@ -591,10 +495,7 @@ quests:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
   hard_obsidian_breaker:
-<<<<<<< HEAD
     cycle: daily
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     difficulty: hard
     type: BREAK
     target: OBSIDIAN
@@ -607,7 +508,6 @@ quests:
     rewards:
       - 'eco give %player% {random:2000000-5000000}'
       - 'mc give %player% 300'
-<<<<<<< HEAD
 
   weekly_playtime_guardian:
     cycle: weekly
@@ -1175,5 +1075,3 @@ quests:
     rewards:
       - 'eco give %player% 12000000'
       - 'mc give %player% 2500'
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b

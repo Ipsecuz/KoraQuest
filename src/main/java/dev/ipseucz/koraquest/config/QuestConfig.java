@@ -1,17 +1,12 @@
 package dev.ipseucz.koraquest.config;
 
 import dev.ipseucz.koraquest.KoraQuestPlugin;
-<<<<<<< HEAD
 import dev.ipseucz.koraquest.cycle.CycleSettings;
 import dev.ipseucz.koraquest.model.Difficulty;
+import dev.ipseucz.koraquest.model.ItemSpec;
 import dev.ipseucz.koraquest.model.ObjectiveType;
 import dev.ipseucz.koraquest.model.QuestDefinition;
 import dev.ipseucz.koraquest.model.QuestFilters;
-=======
-import dev.ipseucz.koraquest.model.Difficulty;
-import dev.ipseucz.koraquest.model.ObjectiveType;
-import dev.ipseucz.koraquest.model.QuestDefinition;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
 import dev.ipseucz.koraquest.util.PluginPaths;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -19,7 +14,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
-<<<<<<< HEAD
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.DayOfWeek;
@@ -38,24 +32,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-=======
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.regex.Pattern;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
 
 public final class QuestConfig {
     private static final Pattern SAFE_ID = Pattern.compile("[a-z0-9_-]{2,64}");
     private final KoraQuestPlugin plugin;
     private final Map<String, QuestDefinition> quests = new LinkedHashMap<>();
-<<<<<<< HEAD
     private final Map<String, CycleSettings> cycles = new LinkedHashMap<>();
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     private final List<ValidationIssue> validationErrors = new ArrayList<>();
     private YamlConfiguration config;
     private YamlConfiguration questsConfig;
@@ -73,7 +55,6 @@ public final class QuestConfig {
         ensureMessageResource("messages.yml");
         ensureMessageResource("messages_en.yml");
         config = YamlConfiguration.loadConfiguration(PluginPaths.configFile(plugin));
-<<<<<<< HEAD
         applyBundledConfigurationDefaults();
         questsFile = PluginPaths.questsFile(plugin);
         questsConfig = YamlConfiguration.loadConfiguration(questsFile);
@@ -85,11 +66,6 @@ public final class QuestConfig {
         loadQuests();
     }
 
-    /**
-     * Migrates only values that exactly match KoraQuest's old bundled defaults.
-     * Customized server values are preserved, while existing installations gain
-     * the official Spigot resource ID and the new per-cycle quest limits.
-     */
     private void applyBundledConfigurationDefaults() {
         boolean changed = false;
         if (!config.contains("update-checker.resource-id") || config.getInt("update-checker.resource-id", 0) <= 0) {
@@ -107,12 +83,28 @@ public final class QuestConfig {
             config.set("settings.config-schema-version", 110);
             changed = true;
         }
+        if (schema < 120) {
+            if (!config.contains("anti-exploit.break.require-mature-crops")) {
+                config.set("anti-exploit.break.require-mature-crops", true);
+            }
+            if (!config.contains("anti-exploit.pickup.count-player-dropped")) {
+                config.set("anti-exploit.pickup.count-player-dropped", false);
+            }
+            if (!config.contains("gui.bossbar-tracker")) {
+                config.set("gui.bossbar-tracker", true);
+            }
+            if (!config.contains("resource-pack.enabled")) {
+                config.set("resource-pack.enabled", false);
+            }
+            config.set("settings.config-schema-version", 120);
+            changed = true;
+        }
 
         if (!changed) return;
         try {
             config.save(PluginPaths.configFile(plugin));
         } catch (IOException exception) {
-            plugin.getLogger().warning("Could not save KoraQuest 1.1 config migration: " + exception.getMessage());
+            plugin.getLogger().warning("Could not save KoraQuest 1.2 config migration: " + exception.getMessage());
         }
     }
 
@@ -139,33 +131,13 @@ public final class QuestConfig {
     private void ensureRootResource(String name) {
         File file = new File(plugin.getDataFolder(), name);
         if (!file.exists()) plugin.saveResource(name, false);
-=======
-        questsFile = PluginPaths.questsFile(plugin);
-        questsConfig = YamlConfiguration.loadConfiguration(questsFile);
-        migrateLegacyQuestText();
-        validationErrors.clear();
-        migrateLegacyRewardProfiles();
-        loadQuests();
-    }
-
-    private void ensureRootResource(String name) {
-        File file = new File(plugin.getDataFolder(), name);
-        if (!file.exists()) {
-            plugin.saveResource(name, false);
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     private void ensureMessageResource(String name) {
         File file = PluginPaths.messageFile(plugin, name);
-<<<<<<< HEAD
         if (!file.exists()) plugin.saveResource("message/" + name, false);
     }
 
-    /**
-     * Installs only newly bundled quest packs and never overwrites an existing quest.
-     * A version marker prevents deliberately deleted bundled quests from being recreated on every reload.
-     */
     private void installBundledQuestPacks() {
         if (!config.getBoolean("settings.install-bundled-quest-updates", true)) return;
         int installedVersion = Math.max(0, config.getInt("settings.bundled-quest-pack-version", 0));
@@ -241,9 +213,20 @@ public final class QuestConfig {
                 long intervalMillis = Math.max(1L, config.getLong(resetBase + ".interval-hours", 24L)) * 3_600_000L;
                 long retention = Math.max(1L, config.getLong(base + ".history-retention-days", 90L)) * 86_400_000L;
                 String displayName = config.getString(base + ".display-name", name);
+                boolean autoAccept = config.getBoolean(base + ".auto-accept", false);
+                Material iconMaterial = material(config.getString(base + ".icon"), Material.ENDER_PEARL);
+                String itemModel = config.getString(base + ".item-model", "koraquest:ui/tab_" + name + "_off");
+                String selectedItemModel = config.getString(base + ".selected-item-model", "koraquest:ui/tab_" + name + "_on");
+                int cmd = Math.max(0, config.getInt(base + ".custom-model-data", 0));
+                int selectedCmd = Math.max(0, config.getInt(base + ".selected-custom-model-data", 0));
+                String guiTitle = config.getString(base + ".gui-title", "");
+                String bedrockIcon = config.getString(base + ".bedrock-icon", "");
+                Map<Integer, CycleSettings.MilestoneReward> milestones = loadMilestones(base + ".milestones");
+
                 CycleSettings settings = new CycleSettings(name, enabled, permission, activeLimit, mode, total,
                         amounts, weights, resetType, config.getString(resetBase + ".expression", ""), zone,
-                        day, monthDay, time, intervalMillis, retention, displayName);
+                        day, monthDay, time, intervalMillis, retention, displayName, autoAccept,
+                        iconMaterial, itemModel, selectedItemModel, cmd, selectedCmd, guiTitle, bedrockIcon, milestones);
                 cycles.put(name, settings);
             } catch (RuntimeException exception) {
                 validationErrors.add(new ValidationIssue("invalid-cycle", Map.of("%cycle%", rawName)));
@@ -251,6 +234,24 @@ public final class QuestConfig {
             }
         }
         if (!cycles.containsKey("daily")) cycles.put("daily", defaultDailyCycle());
+    }
+
+    private Map<Integer, CycleSettings.MilestoneReward> loadMilestones(String path) {
+        ConfigurationSection section = config.getConfigurationSection(path);
+        if (section == null) return Map.of();
+        Map<Integer, CycleSettings.MilestoneReward> map = new LinkedHashMap<>();
+        for (String key : section.getKeys(false)) {
+            try {
+                int threshold = Integer.parseInt(key.trim());
+                if (threshold <= 0) continue;
+                String base = path + "." + key;
+                String title = config.getString(base + ".title", "Milestone " + threshold);
+                List<String> commands = config.getStringList(base + ".commands");
+                map.put(threshold, new CycleSettings.MilestoneReward(threshold, title, commands));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return map;
     }
 
     private CycleSettings defaultDailyCycle() {
@@ -262,18 +263,13 @@ public final class QuestConfig {
         weights.put(Difficulty.EASY, 50);
         weights.put(Difficulty.MEDIUM, 30);
         weights.put(Difficulty.HARD, 20);
-        return new CycleSettings("daily", true, "", 3, CycleSettings.SelectionMode.WEIGHTED, 12,
+        return new CycleSettings("daily", true, "", 15, CycleSettings.SelectionMode.WEIGHTED, 15,
                 amounts, weights, CycleSettings.ResetType.CRON, "0 0 * * *", ZoneId.of("Asia/Ho_Chi_Minh"),
                 DayOfWeek.MONDAY, 1, LocalTime.MIDNIGHT, 86_400_000L, 90L * 86_400_000L, "Daily");
     }
 
     private int defaultWeight(Difficulty difficulty) {
         return switch (difficulty) { case EASY -> 50; case MEDIUM -> 30; case HARD -> 20; };
-=======
-        if (!file.exists()) {
-            plugin.saveResource("message/" + name, false);
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     private void loadQuests() {
@@ -291,7 +287,6 @@ public final class QuestConfig {
                 continue;
             }
             try {
-<<<<<<< HEAD
                 String cycle = CycleSettings.normalize(questsConfig.getString(path + ".cycle", "daily"));
                 if (!cycles.containsKey(cycle)) throw new IllegalArgumentException("unknown cycle '" + cycle + "'");
                 Difficulty difficulty = Difficulty.from(questsConfig.getString(path + ".difficulty"));
@@ -317,9 +312,12 @@ public final class QuestConfig {
                         questsConfig.getString(filterPath + ".location", ""),
                         questsConfig.getDouble(filterPath + ".radius", 3.0D)
                 );
+                String rawMaterial = questsConfig.getString(path + ".material", "BOOK");
+                String iconSpec = questsConfig.getString(path + ".icon", rawMaterial);
+                Material mat = material(rawMaterial, Material.BOOK);
                 QuestDefinition definition = new QuestDefinition(
                         id, cycle, difficulty, type, target, required,
-                        material(questsConfig.getString(path + ".material"), Material.BOOK),
+                        mat,
                         requireTitle(path), List.copyOf(questsConfig.getStringList(path + ".lore")),
                         List.copyOf(questsConfig.getStringList(path + ".requirements")),
                         List.copyOf(questsConfig.getStringList(path + ".rewards")), filters,
@@ -328,36 +326,15 @@ public final class QuestConfig {
                         Math.max(0L, questsConfig.getLong(path + ".cooldown-seconds", 0L)),
                         Math.max(0, questsConfig.getInt(path + ".season-xp", defaultSeasonXp(difficulty))),
                         questsConfig.getString(path + ".completion.sound", ""),
-                        questsConfig.getString(path + ".completion.particle", "")
+                        questsConfig.getString(path + ".completion.particle", ""),
+                        iconSpec,
+                        questsConfig.getString(path + ".item-model", ""),
+                        Math.max(0, questsConfig.getInt(path + ".custom-model-data", 0)),
+                        questsConfig.getString(path + ".tooltip-style", ""),
+                        questsConfig.getString(path + ".bedrock-icon", ""),
+                        questsConfig.getBoolean(path + ".auto-accept", false)
                 );
                 quests.put(id, definition);
-=======
-                Difficulty difficulty = Difficulty.from(questsConfig.getString(path + ".difficulty"));
-                ObjectiveType type = ObjectiveType.from(questsConfig.getString(path + ".type"));
-                String target = type.normalizeTarget(questsConfig.getString(path + ".target", "ANY"));
-                if (!type.validTarget(target)) {
-                    throw new IllegalArgumentException("invalid target '" + target + "' for type " + type);
-                }
-                int required = questsConfig.getInt(path + ".required", 1);
-                if (required <= 0) {
-                    throw new IllegalArgumentException("required must be greater than 0");
-                }
-                Material icon = material(questsConfig.getString(path + ".material"), Material.BOOK);
-                if (questsConfig.contains(path + ".rewards") && !questsConfig.isList(path + ".rewards")) {
-                    throw new IllegalArgumentException("rewards must be a YAML list of console commands");
-                }
-                quests.put(id, new QuestDefinition(
-                        id,
-                        difficulty,
-                        type,
-                        target,
-                        required,
-                        icon,
-                        requireTitle(path, id),
-                        List.copyOf(questsConfig.getStringList(path + ".lore")),
-                        List.copyOf(questsConfig.getStringList(path + ".rewards"))
-                ));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
             } catch (RuntimeException exception) {
                 validationErrors.add(new ValidationIssue("invalid-quest", Map.of("%quest_id%", rawId)));
                 plugin.getLogger().warning("Invalid quest '" + rawId + "': " + exception.getMessage());
@@ -365,7 +342,6 @@ public final class QuestConfig {
         }
     }
 
-<<<<<<< HEAD
     private int defaultSeasonXp(Difficulty difficulty) {
         return switch (difficulty) { case EASY -> 10; case MEDIUM -> 25; case HARD -> 50; };
     }
@@ -381,37 +357,11 @@ public final class QuestConfig {
         if (root == null) return;
         YamlConfiguration active = YamlConfiguration.loadConfiguration(PluginPaths.resolveMessageFile(plugin, languageFile()));
         YamlConfiguration defaults = YamlConfiguration.loadConfiguration(PluginPaths.messageFile(plugin, "messages.yml"));
-=======
-    private String requireTitle(String path, String id) {
-        String title = questsConfig.getString(path + ".title", "");
-        if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("title is missing or blank");
-        }
-        return title;
-    }
-
-    /**
-     * Migrates the old name-key/lore-key layout once so existing installations keep
-     * their custom quest text after updating. New versions only read title/lore
-     * directly from quests.yml.
-     */
-    private void migrateLegacyQuestText() {
-        ConfigurationSection root = questsConfig.getConfigurationSection("quests");
-        if (root == null) {
-            return;
-        }
-        String languageName = languageFile();
-        YamlConfiguration activeLanguage = YamlConfiguration.loadConfiguration(
-                PluginPaths.resolveMessageFile(plugin, languageName == null ? "messages.yml" : languageName));
-        YamlConfiguration defaultLanguage = YamlConfiguration.loadConfiguration(
-                PluginPaths.messageFile(plugin, "messages.yml"));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         boolean changed = false;
         for (String id : root.getKeys(false)) {
             String path = "quests." + id;
             if (!questsConfig.contains(path + ".title")) {
                 String title = questsConfig.getString(path + ".name");
-<<<<<<< HEAD
                 String key = questsConfig.getString(path + ".name-key");
                 if ((title == null || title.isBlank()) && key != null) title = active.getString(key, defaults.getString(key, "&f" + id));
                 questsConfig.set(path + ".title", title == null || title.isBlank() ? "&f" + id : title);
@@ -448,99 +398,10 @@ public final class QuestConfig {
             }
         }
         if (changed) saveQuests();
-=======
-                String nameKey = questsConfig.getString(path + ".name-key");
-                if ((title == null || title.isBlank()) && nameKey != null) {
-                    title = activeLanguage.getString(nameKey);
-                    if (title == null || title.isBlank()) {
-                        title = defaultLanguage.getString(nameKey);
-                    }
-                }
-                questsConfig.set(path + ".title", title == null || title.isBlank() ? "&#FFFFFF" + id : title);
-                changed = true;
-            }
-            if (!questsConfig.contains(path + ".lore")) {
-                String loreKey = questsConfig.getString(path + ".lore-key");
-                List<String> lore = loreKey == null ? List.of() : activeLanguage.getStringList(loreKey);
-                if (lore.isEmpty() && loreKey != null) {
-                    lore = defaultLanguage.getStringList(loreKey);
-                }
-                questsConfig.set(path + ".lore", lore.isEmpty()
-                        ? List.of("&#8A8A8AChỉnh sửa mô tả nhiệm vụ tại quests.yml")
-                        : lore);
-                changed = true;
-            }
-            if (questsConfig.contains(path + ".name-key")) {
-                questsConfig.set(path + ".name-key", null);
-                changed = true;
-            }
-            if (questsConfig.contains(path + ".lore-key")) {
-                questsConfig.set(path + ".lore-key", null);
-                changed = true;
-            }
-            if (questsConfig.contains(path + ".name")) {
-                questsConfig.set(path + ".name", null);
-                changed = true;
-            }
-        }
-        if (changed) {
-            saveQuests();
-            plugin.getLogger().info("Migrated legacy quest name/lore fields to quests.yml title/lore.");
-        }
-    }
-
-    /**
-     * Migrates the previous reward-profile layout into per-quest console commands.
-     * The old structured bonus system is intentionally not retained because rewards
-     * are now plain custom commands owned entirely by each quest.
-     */
-    private void migrateLegacyRewardProfiles() {
-        ConfigurationSection root = questsConfig.getConfigurationSection("quests");
-        if (root == null) {
-            return;
-        }
-        boolean changed = false;
-        for (String id : root.getKeys(false)) {
-            String path = "quests." + id;
-            if (!questsConfig.contains(path + ".rewards")) {
-                String profile = questsConfig.getString(path + ".reward-profile", "").toLowerCase(Locale.ROOT);
-                List<String> commands = legacyProfileCommands(profile);
-                questsConfig.set(path + ".rewards", commands);
-                changed = true;
-            }
-            if (questsConfig.contains(path + ".reward-profile")) {
-                questsConfig.set(path + ".reward-profile", null);
-                changed = true;
-            }
-        }
-        if (changed) {
-            saveQuests();
-            plugin.getLogger().info("Migrated legacy reward-profile fields to per-quest rewards command lists.");
-        }
-    }
-
-    private List<String> legacyProfileCommands(String profile) {
-        String base = "reward-profiles." + profile;
-        if (profile.isBlank() || config.getConfigurationSection(base) == null) {
-            return List.of();
-        }
-        long min = config.getLong(base + ".money-min", 0L);
-        long max = config.getLong(base + ".money-max", min);
-        long mobcoin = config.getLong(base + ".mobcoin", 0L);
-        List<String> result = new ArrayList<>();
-        for (String command : config.getStringList(base + ".commands")) {
-            String migrated = command
-                    .replace("%money%", min == max ? String.valueOf(min) : "{random:" + Math.min(min, max) + "-" + Math.max(min, max) + "}")
-                    .replace("%mobcoin%", String.valueOf(mobcoin));
-            result.add(migrated);
-        }
-        return List.copyOf(result);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     public synchronized CreateResult createQuest(String idInput, Difficulty difficulty, ObjectiveType type, String target,
                                                   int required, Material icon) {
-<<<<<<< HEAD
         return createQuest(idInput, "daily", difficulty, type, target, required, icon);
     }
 
@@ -565,39 +426,11 @@ public final class QuestConfig {
         questsConfig.set(base + ".requirements", List.of());
         questsConfig.set(base + ".rewards", List.of());
         questsConfig.set(base + ".rerollable", true);
-=======
-        String id = idInput == null ? "" : idInput.toLowerCase(Locale.ROOT);
-        if (!SAFE_ID.matcher(id).matches()) {
-            return CreateResult.INVALID_ID;
-        }
-        if (questsConfig.contains("quests." + id)) {
-            return CreateResult.EXISTS;
-        }
-        String normalizedTarget = type.normalizeTarget(target);
-        if (!type.validTarget(normalizedTarget) || required <= 0) {
-            return CreateResult.INVALID_TARGET;
-        }
-        String path = "quests." + id;
-        questsConfig.set(path + ".difficulty", difficulty.key());
-        questsConfig.set(path + ".type", type.name());
-        questsConfig.set(path + ".target", normalizedTarget);
-        questsConfig.set(path + ".required", required);
-        questsConfig.set(path + ".material", (icon == null ? Material.BOOK : icon).name());
-        questsConfig.set(path + ".title", "&#FFFFFF" + id);
-        questsConfig.set(path + ".lore", List.of(
-                "&#8A8A8ALoại: &f" + type.name(),
-                "&#8A8A8AMục tiêu: &f" + normalizedTarget,
-                "&#8A8A8AYêu cầu: &f" + required,
-                "&#75FF75Hãy chỉnh phần thưởng tại rewards bên dưới."
-        ));
-        questsConfig.set(path + ".rewards", List.of());
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         saveQuests();
         loadQuests();
         return CreateResult.CREATED;
     }
 
-<<<<<<< HEAD
     public synchronized boolean cloneQuest(String sourceId, String newIdInput) {
         String source = sourceId == null ? "" : sourceId.toLowerCase(Locale.ROOT);
         String newId = newIdInput == null ? "" : newIdInput.toLowerCase(Locale.ROOT);
@@ -624,11 +457,13 @@ public final class QuestConfig {
     public synchronized boolean updateQuestField(String questIdInput, String field, Object value) {
         String id = questIdInput == null ? "" : questIdInput.toLowerCase(Locale.ROOT);
         if (!questsConfig.contains("quests." + id) || field == null || field.isBlank()) return false;
-        Set<String> allowed = Set.of("cycle", "difficulty", "type", "target", "required", "material", "title", "lore",
-                "requirements", "rewards", "rerollable", "permission", "cooldown-seconds", "season-xp",
-                "completion.sound", "completion.particle", "filters.worlds", "filters.min-y", "filters.max-y",
-                "filters.weapon", "filters.spawn-reasons", "filters.require-critical-hit", "filters.regions",
-                "filters.require-own-island", "filters.require-own-plot", "filters.location", "filters.radius");
+        Set<String> allowed = Set.of("cycle", "difficulty", "type", "target", "required", "material", "icon",
+                "item-model", "custom-model-data", "tooltip-style", "bedrock-icon", "auto-accept",
+                "title", "lore", "requirements", "rewards", "rerollable", "permission", "cooldown-seconds",
+                "season-xp", "completion.sound", "completion.particle", "filters.worlds", "filters.min-y",
+                "filters.max-y", "filters.weapon", "filters.spawn-reasons", "filters.require-critical-hit",
+                "filters.regions", "filters.require-own-island", "filters.require-own-plot",
+                "filters.location", "filters.radius");
         if (!allowed.contains(field)) return false;
         questsConfig.set("quests." + id + "." + field, value);
         saveQuests();
@@ -639,13 +474,6 @@ public final class QuestConfig {
     public synchronized boolean deleteQuest(String idInput) {
         String id = idInput == null ? "" : idInput.toLowerCase(Locale.ROOT);
         if (!questsConfig.contains("quests." + id)) return false;
-=======
-    public synchronized boolean deleteQuest(String idInput) {
-        String id = idInput == null ? "" : idInput.toLowerCase(Locale.ROOT);
-        if (!questsConfig.contains("quests." + id)) {
-            return false;
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         questsConfig.set("quests." + id, null);
         saveQuests();
         loadQuests();
@@ -661,7 +489,6 @@ public final class QuestConfig {
     }
 
     private Material material(String input, Material fallback) {
-<<<<<<< HEAD
         Material parsed = input == null ? null : Material.matchMaterial(input);
         return parsed == null || parsed.isAir() ? fallback : parsed;
     }
@@ -674,7 +501,7 @@ public final class QuestConfig {
     public synchronized List<ValidationIssue> validationErrors() { return List.copyOf(validationErrors); }
     public synchronized String languageFile() { return config == null ? "messages.yml" : config.getString("language-file", "messages.yml"); }
     public synchronized boolean metricsEnabled() { return config.getBoolean("metric", true); }
-    public synchronized int maxActiveQuests() { return Math.max(1, config.getInt("settings.max-active-quests-per-player", 6)); }
+    public synchronized int maxActiveQuests() { return Math.max(1, config.getInt("settings.max-active-quests-per-player", 45)); }
     public synchronized boolean broadcastReset() { return config.getBoolean("settings.broadcast-cycle-reset", config.getBoolean("settings.broadcast-daily-reset", true)); }
     public synchronized boolean sendProgressMessages() { return config.getBoolean("settings.send-progress-messages", true); }
     public synchronized int progressPercentStep() { return Math.max(1, Math.min(100, config.getInt("settings.progress-message-percent-step", 10))); }
@@ -738,97 +565,13 @@ public final class QuestConfig {
     private LocalTime safeTime(String input) {
         try { return LocalTime.parse(input == null ? "00:00" : input); }
         catch (DateTimeParseException ignored) { return LocalTime.MIDNIGHT; }
-=======
-        Material material = Material.matchMaterial(input == null ? "" : input.trim().toUpperCase(Locale.ROOT));
-        return material == null || material == Material.AIR ? fallback : material;
-    }
-
-    public synchronized YamlConfiguration raw() {
-        return config;
-    }
-
-    public synchronized Map<String, QuestDefinition> quests() {
-        return Map.copyOf(quests);
-    }
-
-    public synchronized QuestDefinition quest(String id) {
-        return id == null ? null : quests.get(id.toLowerCase(Locale.ROOT));
-    }
-
-    public synchronized List<ValidationIssue> validationErrors() {
-        return List.copyOf(validationErrors);
-    }
-
-    public synchronized String languageFile() {
-        String value = config.getString("language-file", "messages.yml");
-        if (value == null || !value.matches("[A-Za-z0-9_.-]+\\.yml")) {
-            return "messages.yml";
-        }
-        return value;
-    }
-
-    public synchronized boolean metricsEnabled() {
-        return config.contains("metric") ? config.getBoolean("metric", true) : config.getBoolean("metrics", true);
-    }
-
-    public synchronized long resetIntervalMillis() {
-        return Math.max(1L, config.getLong("settings.reset-interval-hours", 24L)) * 3_600_000L;
-    }
-
-    public synchronized int maxActiveQuests() {
-        return Math.max(1, config.getInt("settings.max-active-quests-per-player", 3));
-    }
-
-    public synchronized boolean broadcastReset() {
-        return config.getBoolean("settings.broadcast-daily-reset", true);
-    }
-
-    public synchronized boolean sendProgressMessages() {
-        return config.getBoolean("settings.send-progress-messages", true);
-    }
-
-    public synchronized int progressPercentStep() {
-        return Math.max(1, Math.min(100, config.getInt("settings.progress-message-percent-step", 10)));
-    }
-
-    public synchronized long databaseFlushTicks() {
-        return Math.max(20L, config.getLong("settings.database-flush-ticks", 100L));
-    }
-
-    public synchronized boolean weightedDailyEnabled() {
-        return config.getBoolean("daily-random.enabled", true);
-    }
-
-    public synchronized int dailyTotalQuests() {
-        return Math.max(1, config.getInt("daily-random.total-quests", 12));
-    }
-
-    public synchronized int dailyWeight(Difficulty difficulty) {
-        return Math.max(0, config.getInt("daily-random.weights." + difficulty.key(), switch (difficulty) {
-            case EASY -> 50;
-            case MEDIUM -> 30;
-            case HARD -> 20;
-        }));
-    }
-
-    public synchronized int dailyChancePercent(Difficulty difficulty) {
-        int total = 0;
-        for (Difficulty value : Difficulty.values()) {
-            total += dailyWeight(value);
-        }
-        return total <= 0 ? 0 : (int) Math.round(dailyWeight(difficulty) * 100.0D / total);
-    }
-
-    public synchronized int dailyAmount(Difficulty difficulty) {
-        return Math.max(0, config.getInt("daily-pool." + difficulty.key(), 3));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     public synchronized int guiSize() {
         int size = Math.max(9, Math.min(54, config.getInt("gui.size", 54)));
         return ((size + 8) / 9) * 9;
     }
-<<<<<<< HEAD
+
     public synchronized List<Integer> questSlots() {
         List<Integer> configured = config.getIntegerList("gui.quest-slots");
         boolean lockRows = config.getBoolean("gui.lock-quest-rows", true);
@@ -836,30 +579,119 @@ public final class QuestConfig {
         List<Integer> result = new ArrayList<>();
         for (Integer slot : configured) {
             if (slot == null || slot < 0 || slot >= size || result.contains(slot)) continue;
-            // In a six-row menu, Minecraft row 3 and row 4 are slots 18..35.
             if (lockRows && (slot < 18 || slot > 35)) continue;
             result.add(slot);
         }
         if (result.isEmpty()) {
-            // Seven centered quest icons on each row leave clean borders at both sides.
             result.addAll(List.of(19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34));
         }
         return List.copyOf(result);
     }
+
     public synchronized int guiSlot(String path, int fallback) { return config.getInt(path + ".slot", fallback); }
     public synchronized Material guiMaterial(String path, Material fallback) { return material(config.getString(path + ".material"), fallback); }
     public synchronized Material fillerMaterial() { return material(config.getString("gui.filler-material"), Material.BLACK_STAINED_GLASS_PANE); }
     public synchronized boolean guiCompletionAnimation() { return config.getBoolean("gui.completion-animation", true); }
     public synchronized boolean actionBarTracker() { return config.getBoolean("gui.action-bar-tracker", true); }
+    public synchronized boolean bossBarTrackerEnabled() { return config.getBoolean("gui.bossbar-tracker", true); }
     public synchronized boolean bedrockFormsEnabled() { return config.getBoolean("bedrock.enabled", true); }
+
+    // --- Resource Pack (1.21.11) configuration ---
+    public synchronized boolean resourcePackEnabled() { return config.getBoolean("resource-pack.enabled", false); }
+
+    public synchronized ItemSpec guiItemSpec(String path, Material fallback, String defaultRspModel) {
+        String rawMat = config.getString(path + ".material", fallback.name());
+        String iconSpec = config.getString(path + ".icon", rawMat);
+        Material mat = material(rawMat, fallback);
+        String model = config.getString(path + ".item-model", resourcePackEnabled() ? defaultRspModel : "");
+        int cmd = Math.max(0, config.getInt(path + ".custom-model-data", 0));
+        String tooltip = config.getString(path + ".tooltip-style", "");
+        boolean hideTooltip = config.getBoolean(path + ".hide-tooltip", false);
+        boolean glow = config.getBoolean(path + ".glow", false);
+        return new ItemSpec(mat, iconSpec, resourcePackEnabled() ? model : config.getString(path + ".item-model", ""),
+                cmd, resourcePackEnabled() ? tooltip : "", hideTooltip, glow);
+    }
+
+    public synchronized String rspFillerModel() {
+        return config.getString("resource-pack.gui.filler-model", "koraquest:ui/invisible");
+    }
+
+    public synchronized String rspGuiTitle(String cycleName) {
+        String configured = config.getString("resource-pack.gui.titles." + cycleName.toLowerCase(Locale.ROOT), "");
+        if (configured != null && !configured.isBlank()) return configured;
+        return switch (cycleName.toLowerCase(Locale.ROOT)) {
+            case "daily" -> "<white><font:koraquest:gui>\uF808\uE001</font></white>";
+            case "weekly" -> "<white><font:koraquest:gui>\uF808\uE002</font></white>";
+            case "monthly" -> "<white><font:koraquest:gui>\uF808\uE003</font></white>";
+            case "seasonal" -> "<white><font:koraquest:gui>\uF808\uE004</font></white>";
+            default -> "<white><font:koraquest:gui>\uF808\uE001</font></white>";
+        };
+    }
+
+    public synchronized String rspConfirmTitle() {
+        return config.getString("resource-pack.gui.titles.confirm", "<white><font:koraquest:gui>\uF808\uE005</font></white>");
+    }
+
+    public synchronized String rspTooltipStyle(String key) {
+        if (!resourcePackEnabled()) return "";
+        String fallback = switch (key.toLowerCase(Locale.ROOT)) {
+            case "easy" -> "koraquest:easy";
+            case "medium" -> "koraquest:medium";
+            case "hard" -> "koraquest:hard";
+            case "ready" -> "koraquest:ready";
+            case "completed" -> "koraquest:completed";
+            default -> "";
+        };
+        return config.getString("resource-pack.tooltip-styles." + key.toLowerCase(Locale.ROOT), fallback);
+    }
+
+    public synchronized boolean rspCustomProgressBar() {
+        return resourcePackEnabled() && config.getBoolean("resource-pack.progress-bar.enabled", true);
+    }
+
+    public synchronized String rspProgressSegment(String name, String fallback) {
+        return config.getString("resource-pack.progress-bar." + name, fallback);
+    }
+
+    public synchronized String soundFor(String key) {
+        String path = resourcePackEnabled() ? "resource-pack.sounds." + key : "sounds." + key;
+        String configured = config.getString(path, "");
+        if (configured != null && !configured.isBlank()) return configured;
+        if (resourcePackEnabled()) {
+            return switch (key) {
+                case "ui-click" -> "koraquest:ui.click";
+                case "tab-switch" -> "koraquest:ui.tab";
+                case "quest-accept" -> "koraquest:quest.accept";
+                case "quest-ready" -> "koraquest:quest.ready";
+                case "quest-complete" -> "koraquest:quest.complete";
+                case "quest-reroll" -> "koraquest:quest.reroll";
+                case "quest-cancel" -> "koraquest:quest.cancel";
+                case "milestone-claim" -> "koraquest:milestone.claim";
+                default -> "";
+            };
+        }
+        return switch (key) {
+            case "ui-click" -> "minecraft:ui.button.click";
+            case "tab-switch" -> "minecraft:item.book.page_turn";
+            case "quest-accept" -> "minecraft:entity.experience_orb.pickup";
+            case "quest-ready" -> "minecraft:block.note_block.chime";
+            case "quest-complete" -> "minecraft:ui.toast.challenge_complete";
+            case "quest-reroll" -> "minecraft:block.amethyst_block.chime";
+            case "quest-cancel" -> "minecraft:block.note_block.bass";
+            case "milestone-claim" -> "minecraft:entity.player.levelup";
+            default -> "";
+        };
+    }
 
     public synchronized boolean rerollEnabled() { return config.getBoolean("reroll.enabled", true); }
     public synchronized int freeRerolls() { return Math.max(0, config.getInt("reroll.free-per-cycle", 1)); }
     public synchronized String rerollCostType() { return config.getString("reroll.cost.type", "COMMAND").toUpperCase(Locale.ROOT); }
+    public synchronized String rerollCostCurrency() { return config.getString("reroll.cost.currency", coinsEngineCurrency()); }
     public synchronized double rerollCostAmount() { return Math.max(0D, config.getDouble("reroll.cost.amount", 0D)); }
     public synchronized String rerollCheckCommand() { return config.getString("reroll.cost.check-command", ""); }
     public synchronized String rerollTakeCommand() { return config.getString("reroll.cost.take-command", ""); }
     public synchronized Set<String> rerollBlockedQuests() { return normalizedLowerSet(config.getStringList("reroll.blocked-quests")); }
+    public synchronized String coinsEngineCurrency() { return config.getString("integrations.coinsengine.currency", "coins"); }
 
     public synchronized boolean streakEnabled() { return config.getBoolean("streak.enabled", true); }
     public synchronized boolean catchupEnabled() { return config.getBoolean("streak.catch-up.enabled", true); }
@@ -871,7 +703,7 @@ public final class QuestConfig {
 
     public synchronized String storageType() { return config.getString("storage.type", "SQLITE").toUpperCase(Locale.ROOT); }
     public synchronized String storageHost() { return config.getString("storage.host", "127.0.0.1"); }
-    public synchronized int storagePort() { return config.getInt("storage.port", storageType().equals("MARIADB") ? 3306 : 3306); }
+    public synchronized int storagePort() { return config.getInt("storage.port", 3306); }
     public synchronized String storageDatabase() { return config.getString("storage.database", "koraquest"); }
     public synchronized String storageUsername() { return config.getString("storage.username", "root"); }
     public synchronized String storagePassword() { return config.getString("storage.password", ""); }
@@ -904,6 +736,8 @@ public final class QuestConfig {
     public synchronized boolean countPlayerPlacedBlocks() { return config.getBoolean("anti-exploit.break.count-player-placed-blocks", false); }
     public synchronized boolean countCreativeBreak() { return config.getBoolean("anti-exploit.break.count-creative-mode", false); }
     public synchronized boolean countSilkTouchBreak() { return config.getBoolean("anti-exploit.break.count-silk-touch", true); }
+    public synchronized boolean requireMatureCrops() { return config.getBoolean("anti-exploit.break.require-mature-crops", true); }
+    public synchronized boolean countPlayerDroppedPickup() { return config.getBoolean("anti-exploit.pickup.count-player-dropped", false); }
     public synchronized boolean countCustomNamedMobs() { return config.getBoolean("anti-exploit.kill.count-custom-named-mobs", false); }
     public synchronized boolean countMythicMobs() { return config.getBoolean("anti-exploit.kill.count-mythic-mobs", true); }
     public synchronized boolean countHookedEntities() { return config.getBoolean("anti-exploit.fish.count-hooked-entities", false); }
@@ -982,52 +816,5 @@ public final class QuestConfig {
             }
             return Set.copyOf(result);
         }
-=======
-
-    public synchronized List<Integer> questSlots() {
-        List<Integer> result = config.getIntegerList("gui.quest-slots");
-        return result.isEmpty() ? List.of(19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43) : result;
-    }
-
-    public synchronized int guiSlot(String path, int fallback) {
-        return config.getInt(path + ".slot", fallback);
-    }
-
-    public synchronized Material guiMaterial(String path, Material fallback) {
-        return material(config.getString(path + ".material"), fallback);
-    }
-
-    public synchronized Material fillerMaterial() {
-        return material(config.getString("gui.filler-material"), Material.BLACK_STAINED_GLASS_PANE);
-    }
-
-    public synchronized boolean updateCheckerEnabled() {
-        return config.getBoolean("update-checker.enabled", true);
-    }
-
-    public synchronized int spigotResourceId() {
-        return Math.max(0, config.getInt("update-checker.resource-id", 0));
-    }
-
-    public synchronized boolean notifyConsoleUpdate() {
-        return config.getBoolean("update-checker.notify-console", true);
-    }
-
-    public synchronized String updateNotifyPermission() {
-        return config.getString("update-checker.notify-permission", "koraquest.update-notify");
-    }
-
-    public record ValidationIssue(String key, Map<String, String> placeholders) {
-        public ValidationIssue {
-            placeholders = placeholders == null ? Map.of() : Map.copyOf(placeholders);
-        }
-    }
-
-    public enum CreateResult {
-        CREATED,
-        EXISTS,
-        INVALID_ID,
-        INVALID_TARGET
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 }

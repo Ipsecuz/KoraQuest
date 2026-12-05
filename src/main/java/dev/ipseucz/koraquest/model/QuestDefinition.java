@@ -3,17 +3,11 @@ package dev.ipseucz.koraquest.model;
 import org.bukkit.Material;
 
 import java.util.List;
-<<<<<<< HEAD
 import java.util.Locale;
 
 public record QuestDefinition(
         String id,
         String cycle,
-=======
-
-public record QuestDefinition(
-        String id,
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         Difficulty difficulty,
         ObjectiveType type,
         String target,
@@ -21,7 +15,6 @@ public record QuestDefinition(
         Material material,
         String title,
         List<String> lore,
-<<<<<<< HEAD
         List<String> requirements,
         List<String> rewards,
         QuestFilters filters,
@@ -30,10 +23,17 @@ public record QuestDefinition(
         long cooldownSeconds,
         int seasonXp,
         String completionSound,
-        String completionParticle
+        String completionParticle,
+        String iconSpec,
+        String itemModel,
+        int customModelData,
+        String tooltipStyle,
+        String bedrockIcon,
+        boolean autoAccept
 ) {
     public QuestDefinition {
         cycle = cycle == null || cycle.isBlank() ? "daily" : cycle.toLowerCase(Locale.ROOT);
+        material = material == null || material.isAir() ? Material.BOOK : material;
         lore = lore == null ? List.of() : List.copyOf(lore);
         requirements = requirements == null ? List.of() : List.copyOf(requirements);
         rewards = rewards == null ? List.of() : List.copyOf(rewards);
@@ -43,19 +43,30 @@ public record QuestDefinition(
         seasonXp = Math.max(0, seasonXp);
         completionSound = completionSound == null ? "" : completionSound.trim();
         completionParticle = completionParticle == null ? "" : completionParticle.trim();
+        iconSpec = iconSpec == null || iconSpec.isBlank() ? material.name() : iconSpec.trim();
+        itemModel = itemModel == null ? "" : itemModel.trim();
+        customModelData = Math.max(0, customModelData);
+        tooltipStyle = tooltipStyle == null ? "" : tooltipStyle.trim();
+        bedrockIcon = bedrockIcon == null ? "" : bedrockIcon.trim();
     }
 
+    /** Backwards-compatible v1.1 constructor. */
+    public QuestDefinition(String id, String cycle, Difficulty difficulty, ObjectiveType type, String target,
+                           int required, Material material, String title, List<String> lore,
+                           List<String> requirements, List<String> rewards, QuestFilters filters,
+                           boolean rerollable, String permission, long cooldownSeconds, int seasonXp,
+                           String completionSound, String completionParticle) {
+        this(id, cycle, difficulty, type, target, required, material, title, lore, requirements, rewards,
+                filters, rerollable, permission, cooldownSeconds, seasonXp, completionSound, completionParticle,
+                material == null ? "BOOK" : material.name(), "", 0, "", "", false);
+    }
+
+    /** Backwards-compatible minimal constructor. */
     public QuestDefinition(String id, String cycle, Difficulty difficulty, ObjectiveType type, String target,
                            int required, Material material, String title, List<String> lore, List<String> rewards,
                            QuestFilters filters, boolean rerollable) {
         this(id, cycle, difficulty, type, target, required, material, title, lore, List.of(), rewards,
-                filters, rerollable, "", 0L, 0, "", "");
-=======
-        List<String> rewards
-) {
-    public QuestDefinition {
-        lore = lore == null ? List.of() : List.copyOf(lore);
-        rewards = rewards == null ? List.of() : List.copyOf(rewards);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
+                filters, rerollable, "", 0L, 0, "", "",
+                material == null ? "BOOK" : material.name(), "", 0, "", "", false);
     }
 }

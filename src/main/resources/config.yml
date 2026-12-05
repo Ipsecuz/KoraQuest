@@ -1,13 +1,13 @@
-<<<<<<< HEAD
-# KoraQuest 1.1
+# KoraQuest 1.2.0 (Paper / Folia 1.21.11)
 # Author: Ipsecuz_
+# Hỗ trợ cả mã màu legacy (&#RRGGBB, &a) và MiniMessage (<gradient>, <font:...>).
 language-file: messages.yml
 metric: true
 
 settings:
   # Tổng giới hạn trên tất cả cycle: Daily 15 + Weekly 10 + Monthly 10 + Seasonal 10.
   max-active-quests-per-player: 45
-  config-schema-version: 110
+  config-schema-version: 120
   broadcast-cycle-reset: true
   send-progress-messages: true
   progress-message-percent-step: 10
@@ -17,14 +17,20 @@ settings:
   install-bundled-quest-updates: true
   bundled-quest-pack-version: 301
 
-# Mỗi cycle có pool, progress, permission, GUI tab và lịch reset riêng.
+# Mỗi cycle có pool, progress, permission, auto-accept, milestones, GUI tab và lịch reset riêng.
 cycles:
   daily:
     enabled: true
     display-name: '&#75FF75Nhiệm vụ ngày'
     permission: ''
+    # Bật true nếu muốn tự động nhận & tính tiến độ quest mà không cần player click nhận thủ công.
+    auto-accept: false
     active-limit: 15
     history-retention-days: 90
+    icon: ENDER_PEARL
+    item-model: 'koraquest:ui/tab_daily_off'
+    selected-item-model: 'koraquest:ui/tab_daily_on'
+    bedrock-icon: ''
     selection:
       mode: WEIGHTED # FIXED, WEIGHTED, ALL
       total-quests: 15
@@ -34,12 +40,27 @@ cycles:
       type: CRON
       expression: '0 0 * * *'
       timezone: Asia/Ho_Chi_Minh
+    milestones:
+      5:
+        title: '&#75FF75Mốc 5 nhiệm vụ ngày'
+        commands: ['eco give %player% 500000']
+      10:
+        title: '&#FFD36AMốc 10 nhiệm vụ ngày'
+        commands: ['eco give %player% 1500000', 'mc give %player% 150']
+      15:
+        title: '&#FFB84DHoàn tất toàn bộ Daily'
+        commands: ['eco give %player% 3000000', 'mc give %player% 350']
   weekly:
     enabled: true
     display-name: '&#7DE2FFNhiệm vụ tuần'
     permission: ''
+    auto-accept: false
     active-limit: 10
     history-retention-days: 180
+    icon: ENDER_PEARL
+    item-model: 'koraquest:ui/tab_weekly_off'
+    selected-item-model: 'koraquest:ui/tab_weekly_on'
+    bedrock-icon: ''
     selection:
       mode: WEIGHTED
       total-quests: 10
@@ -50,12 +71,24 @@ cycles:
       day: MONDAY
       time: '00:00'
       timezone: Asia/Ho_Chi_Minh
+    milestones:
+      5:
+        title: '&#7DE2FFMốc 5 nhiệm vụ tuần'
+        commands: ['eco give %player% 2500000']
+      10:
+        title: '&#7DE2FFHoàn tất tuần'
+        commands: ['eco give %player% 7500000', 'mc give %player% 500']
   monthly:
     enabled: true
     display-name: '&#DFA7FFNhiệm vụ tháng'
     permission: ''
+    auto-accept: false
     active-limit: 10
     history-retention-days: 365
+    icon: ENDER_PEARL
+    item-model: 'koraquest:ui/tab_monthly_off'
+    selected-item-model: 'koraquest:ui/tab_monthly_on'
+    bedrock-icon: ''
     selection:
       mode: WEIGHTED
       total-quests: 10
@@ -66,12 +99,21 @@ cycles:
       day-of-month: 1
       time: '00:00'
       timezone: Asia/Ho_Chi_Minh
+    milestones:
+      5:
+        title: '&#DFA7FFMốc 5 nhiệm vụ tháng'
+        commands: ['eco give %player% 10000000']
   seasonal:
     enabled: true
     display-name: '&#FFB84DSự kiện mùa'
     permission: ''
+    auto-accept: false
     active-limit: 10
     history-retention-days: 730
+    icon: ENDER_PEARL
+    item-model: 'koraquest:ui/tab_seasonal_off'
+    selected-item-model: 'koraquest:ui/tab_seasonal_on'
+    bedrock-icon: ''
     selection:
       mode: WEIGHTED
       total-quests: 10
@@ -81,6 +123,11 @@ cycles:
       # MANUAL: admin đổi mùa bằng /quest admin reset seasonal
       type: MANUAL
       timezone: Asia/Ho_Chi_Minh
+
+integrations:
+  coinsengine:
+    # ID tiền tệ mặc định trong CoinsEngine dùng cho MONEY_EARN/MONEY_SPEND và reroll.
+    currency: coins
 
 anti-exploit:
   bypass-permission: koraquest.bypass.antiexploit
@@ -92,6 +139,11 @@ anti-exploit:
     count-player-placed-blocks: false
     count-creative-mode: false
     count-silk-touch: true
+    # Chỉ tính cây trồng (lúa, cà rốt, khoai...) khi đã chín hoàn toàn (tránh bug farm tự trồng bị chặn).
+    require-mature-crops: true
+  pickup:
+    # Chặn vứt đồ ra rồi nhặt lại để cày quest ITEM_PICKUP.
+    count-player-dropped: false
   kill:
     allowed-spawn-reasons: [NATURAL, SPAWNER]
     count-custom-named-mobs: false
@@ -122,11 +174,10 @@ reroll:
   free-per-cycle: 1
   blocked-quests: []
   cost:
-    # FREE, VAULT, PLAYERPOINTS, COMMAND
+    # FREE, VAULT, PLAYERPOINTS, COINSENGINE, COMMAND
     type: VAULT
+    currency: coins
     amount: 10000
-    # COMMAND chỉ dùng khi cần economy custom.
-    # Lệnh check nên trả true/false; để trống sẽ bỏ qua bước check.
     check-command: ''
     take-command: 'eco take %player% 10000'
 
@@ -166,7 +217,6 @@ storage:
   table-prefix: kq_
 
 network:
-  # Tự bật khi dùng MySQL/MariaDB. Có thể tắt nếu chỉ chạy một backend.
   enabled: false
   server-id: server-1
   poll-ticks: 200
@@ -178,89 +228,74 @@ network:
 
 bedrock:
   enabled: true
-  # Floodgate + Cumulus được nhận diện tự động. Không có Floodgate sẽ dùng Java GUI.
 
 update-checker:
   enabled: true
-  # ID resource chính thức của KoraQuest trên SpigotMC.
   resource-id: 137091
   interval-hours: 6
   notify-console: true
   notify-permission: koraquest.update-notify
-  # Để trống sẽ tự tạo link từ resource-id.
   download-url: ''
+
+# Âm thanh mặc định khi KHÔNG bật Resource Pack.
+sounds:
+  ui-click: 'minecraft:ui.button.click'
+  tab-switch: 'minecraft:item.book.page_turn'
+  quest-accept: 'minecraft:entity.experience_orb.pickup'
+  quest-ready: 'minecraft:block.note_block.chime'
+  quest-complete: 'minecraft:ui.toast.challenge_complete'
+  quest-reroll: 'minecraft:block.amethyst_block.chime'
+  quest-cancel: 'minecraft:block.note_block.bass'
+  milestone-claim: 'minecraft:entity.player.levelup'
+
+# Tích hợp Resource Pack chính thức KoraQuest-RSP-1.21.11.zip (pack_format 75).
+# Bật enabled: true sau khi cài gói KoraQuest-RSP-1.21.11.zip vào server.properties hoặc gộp Nexo/ItemsAdder.
+resource-pack:
+  enabled: false
+  gui:
+    filler-model: 'koraquest:ui/invisible'
+    titles:
+      daily: "<white><font:koraquest:gui>\uF808\uE001</font></white>"
+      weekly: "<white><font:koraquest:gui>\uF808\uE002</font></white>"
+      monthly: "<white><font:koraquest:gui>\uF808\uE003</font></white>"
+      seasonal: "<white><font:koraquest:gui>\uF808\uE004</font></white>"
+      confirm: "<white><font:koraquest:gui>\uF808\uE005</font></white>"
+  tooltip-styles:
+    easy: 'koraquest:easy'
+    medium: 'koraquest:medium'
+    hard: 'koraquest:hard'
+    ready: 'koraquest:ready'
+    completed: 'koraquest:completed'
+  progress-bar:
+    enabled: true
+    left-full: "\uE201"
+    left-empty: "\uE202"
+    mid-full: "\uE203"
+    mid-empty: "\uE204"
+    right-full: "\uE205"
+    right-empty: "\uE206"
+  sounds:
+    ui-click: 'koraquest:ui.click'
+    tab-switch: 'koraquest:ui.tab'
+    quest-accept: 'koraquest:quest.accept'
+    quest-ready: 'koraquest:quest.ready'
+    quest-complete: 'koraquest:quest.complete'
+    quest-reroll: 'koraquest:quest.reroll'
+    quest-cancel: 'koraquest:quest.cancel'
+    milestone-claim: 'koraquest:milestone.claim'
 
 gui:
   size: 54
-  # Cycle/type tabs stay on row 1. Quest icons are locked to centered rows 3 and 4.
-  # One page contains 14 quests; extra quests automatically create page 2/3/4/...
   lock-quest-rows: true
   quest-slots: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
   filler-material: BLACK_STAINED_GLASS_PANE
-  previous-page: {slot: 45, material: ARROW}
-  filter: {slot: 46, material: HOPPER}
-  sort: {slot: 47, material: COMPARATOR}
-  search: {slot: 48, material: OAK_SIGN}
-  claim-all: {slot: 49, material: CHEST_MINECART}
-  info: {slot: 50, material: CLOCK}
-  next-page: {slot: 53, material: ARROW}
+  previous-page: {slot: 45, material: ARROW, item-model: 'koraquest:ui/btn_prev'}
+  filter: {slot: 46, material: HOPPER, item-model: 'koraquest:ui/btn_filter'}
+  sort: {slot: 47, material: COMPARATOR, item-model: 'koraquest:ui/btn_sort'}
+  search: {slot: 48, material: OAK_SIGN, item-model: 'koraquest:ui/btn_search'}
+  claim-all: {slot: 49, material: CHEST_MINECART, item-model: 'koraquest:ui/btn_claim_all'}
+  info: {slot: 50, material: CLOCK, item-model: 'koraquest:ui/btn_info'}
+  next-page: {slot: 53, material: ARROW, item-model: 'koraquest:ui/btn_next'}
   completion-animation: true
   action-bar-tracker: true
-=======
-# KoraQuest 1.0
-# Hex color: &#RRGGBB
-
-# Language file inside plugins/KoraQuest/message/. Built-in: messages.yml (Vietnamese), messages_en.yml (English).
-language-file: messages.yml
-
-# bStats plugin id is compiled internally. Only this toggle is exposed.
-metric: true
-
-settings:
-  reset-interval-hours: 24
-  max-active-quests-per-player: 3
-  broadcast-daily-reset: true
-  send-progress-messages: true
-  # Send a progress message each N percent. 10 = 10%, 20%, 30%...
-  progress-message-percent-step: 10
-  # Async SQLite dirty-cache flush interval.
-  database-flush-ticks: 100
-
-# Random quest selection each cycle.
-daily-random:
-  enabled: true
-  total-quests: 12
-  weights:
-    easy: 50
-    medium: 30
-    hard: 20
-
-# Used only if daily-random.enabled is false.
-daily-pool:
-  easy: 5
-  medium: 4
-  hard: 3
-
-# Update checking uses the official Spigot legacy version endpoint.
-# Set resource-id after the resource is published on SpigotMC.
-update-checker:
-  enabled: true
-  resource-id: 0
-  notify-console: true
-  notify-permission: koraquest.update-notify
-
-gui:
-  size: 54
-  quest-slots: [19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
-  filler-material: BLACK_STAINED_GLASS_PANE
-  info:
-    slot: 4
-    material: CLOCK
-  active:
-    slot: 49
-    material: BOOK
-  difficulties:
-    easy: {slot: 10, material: LIME_DYE}
-    medium: {slot: 13, material: YELLOW_DYE}
-    hard: {slot: 16, material: RED_DYE}
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
+  bossbar-tracker: true

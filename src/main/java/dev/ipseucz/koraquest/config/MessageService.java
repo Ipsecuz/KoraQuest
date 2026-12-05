@@ -5,15 +5,13 @@ import dev.ipseucz.koraquest.model.Difficulty;
 import dev.ipseucz.koraquest.model.QuestDefinition;
 import dev.ipseucz.koraquest.util.PluginPaths;
 import dev.ipseucz.koraquest.util.Text;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
-<<<<<<< HEAD
 import java.io.InputStream;
-=======
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -49,7 +47,6 @@ public final class MessageService {
             }
         }
         messages = YamlConfiguration.loadConfiguration(activeFile);
-<<<<<<< HEAD
         InputStream bundledStream = plugin.getResource("message/" + name);
         if (bundledStream == null) bundledStream = plugin.getResource("message/messages.yml");
         try (InputStream stream = bundledStream;
@@ -57,11 +54,6 @@ public final class MessageService {
             defaults = YamlConfiguration.loadConfiguration(reader);
             messages.setDefaults(defaults);
             if (migrateLegacyCommandHelp()) messages.save(activeFile);
-=======
-        try (InputStreamReader reader = new InputStreamReader(plugin.getResource("message/messages.yml"), StandardCharsets.UTF_8)) {
-            defaults = YamlConfiguration.loadConfiguration(reader);
-            messages.setDefaults(defaults);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         } catch (Exception exception) {
             defaults = new YamlConfiguration();
             plugin.getLogger().warning("Could not load bundled message defaults: " + exception.getMessage());
@@ -69,13 +61,6 @@ public final class MessageService {
         prefix = messages.getString("prefix", "&#FFB84D&lKoraQuest &8» &f");
     }
 
-<<<<<<< HEAD
-
-    /**
-     * Upgrades only the command-help lists shipped by older KoraQuest builds.
-     * Custom language files are left untouched unless they still contain the
-     * exact compact legacy layout that exposed admin commands to players.
-     */
     private boolean migrateLegacyCommandHelp() {
         boolean changed = false;
         List<String> help = messages.getStringList("messages.help");
@@ -106,10 +91,6 @@ public final class MessageService {
         return rawOr(path, path);
     }
 
-    /**
-     * Reads a translated value without ever leaking a configuration key into the GUI.
-     * This is intentionally used by dynamic enum paths such as difficulty/status/filter.
-     */
     public synchronized String rawOr(String path, String fallbackValue) {
         String value = messages.getString(path);
         if (value != null && !value.isBlank()) {
@@ -120,15 +101,6 @@ public final class MessageService {
             return fallback;
         }
         return fallbackValue == null ? "" : fallbackValue;
-=======
-    public synchronized String raw(String path) {
-        String value = messages.getString(path);
-        if (value != null) {
-            return value;
-        }
-        String fallback = defaults.getString(path);
-        return fallback == null ? path : fallback;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     public synchronized List<String> rawList(String path) {
@@ -141,6 +113,10 @@ public final class MessageService {
 
     public synchronized String format(String path, Map<String, String> placeholders) {
         return Text.color(Text.placeholders(raw(path), merge(placeholders)));
+    }
+
+    public synchronized Component component(String path, Map<String, String> placeholders) {
+        return Text.chatComponent(Text.placeholders(raw(path), merge(placeholders)));
     }
 
     public synchronized List<String> formatList(String path, Map<String, String> placeholders) {
@@ -167,7 +143,7 @@ public final class MessageService {
 
     public synchronized void send(CommandSender sender, String path, Map<String, String> placeholders) {
         if (sender != null) {
-            sender.sendMessage(format("messages." + path, placeholders));
+            sender.sendMessage(component("messages." + path, placeholders));
         }
     }
 
@@ -175,8 +151,9 @@ public final class MessageService {
         if (sender == null) {
             return;
         }
-        for (String line : formatList("messages." + path, placeholders)) {
-            sender.sendMessage(line);
+        Map<String, String> merged = merge(placeholders);
+        for (String line : rawList("messages." + path)) {
+            sender.sendMessage(Text.chatComponent(Text.placeholders(line, merged)));
         }
     }
 
@@ -189,7 +166,6 @@ public final class MessageService {
     }
 
     public synchronized String difficultyName(Difficulty difficulty) {
-<<<<<<< HEAD
         if (difficulty == null) {
             return rawOr("gui.difficulty.unknown.name", "&7Không xác định");
         }
@@ -203,9 +179,6 @@ public final class MessageService {
 
     public synchronized String guiValue(String path, String fallbackValue) {
         return rawOr(path, fallbackValue);
-=======
-        return raw("gui.difficulty." + difficulty.key() + ".name");
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     private Map<String, String> merge(Map<String, String> placeholders) {
@@ -216,5 +189,4 @@ public final class MessageService {
         }
         return merged;
     }
-
 }

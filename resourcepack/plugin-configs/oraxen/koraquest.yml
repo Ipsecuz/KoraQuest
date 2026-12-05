@@ -1,0 +1,142 @@
+# KoraQuest 1.2.0 - Official Oraxen Item Definitions (MC 1.21.11)
+# Drop 'Oraxen/' into plugins/ and run: /oraxen reload all
+
+kq_invisible:
+  displayname: "<white>Invisible Slot Filler"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/invisible"
+
+kq_btn_prev:
+  displayname: "<white>Previous Page Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_prev"
+
+kq_btn_next:
+  displayname: "<white>Next Page Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_next"
+
+kq_btn_filter:
+  displayname: "<white>Filter Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_filter"
+
+kq_btn_sort:
+  displayname: "<white>Sort Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_sort"
+
+kq_btn_search:
+  displayname: "<white>Search Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_search"
+
+kq_btn_claim_all:
+  displayname: "<white>Claim All Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_claim_all"
+
+kq_btn_info:
+  displayname: "<white>Cycle Info Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_info"
+
+kq_btn_confirm_yes:
+  displayname: "<white>Confirm Cancel Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_confirm_yes"
+
+kq_btn_confirm_no:
+  displayname: "<white>Go Back Button"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/btn_confirm_no"
+
+kq_tab_daily_on:
+  displayname: "<white>Daily Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_daily_on"
+
+kq_tab_daily_off:
+  displayname: "<white>Daily Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_daily_off"
+
+kq_tab_weekly_on:
+  displayname: "<white>Weekly Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_weekly_on"
+
+kq_tab_weekly_off:
+  displayname: "<white>Weekly Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_weekly_off"
+
+kq_tab_monthly_on:
+  displayname: "<white>Monthly Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_monthly_on"
+
+kq_tab_monthly_off:
+  displayname: "<white>Monthly Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_monthly_off"
+
+kq_tab_seasonal_on:
+  displayname: "<white>Seasonal Tab (Selected)"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_seasonal_on"
+
+kq_tab_seasonal_off:
+  displayname: "<white>Seasonal Tab"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/tab_seasonal_off"
+
+kq_status_ready:
+  displayname: "<white>Quest Ready Badge"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/status_ready"
+
+kq_status_completed:
+  displayname: "<white>Quest Completed Badge"
+  material: PAPER
+  Pack:
+    generate_model: false
+    model: "koraquest:item/ui/status_completed"

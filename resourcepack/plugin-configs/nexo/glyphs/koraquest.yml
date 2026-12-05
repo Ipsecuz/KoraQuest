@@ -1,0 +1,74 @@
+# KoraQuest 1.2.0 - Official Nexo Glyph Definitions
+# Usage in chat/TAB/Scoreboard: <glyph:kq_badge_easy>, <glyph:kq_icon_streak>, etc.
+
+kq_badge_easy:
+  texture: "koraquest:font/badges/badge_easy"
+  ascent: 8
+  height: 9
+  char: "\uE401"
+
+kq_badge_medium:
+  texture: "koraquest:font/badges/badge_medium"
+  ascent: 8
+  height: 9
+  char: "\uE402"
+
+kq_badge_hard:
+  texture: "koraquest:font/badges/badge_hard"
+  ascent: 8
+  height: 9
+  char: "\uE403"
+
+kq_badge_daily:
+  texture: "koraquest:font/badges/badge_daily"
+  ascent: 8
+  height: 9
+  char: "\uE404"
+
+kq_badge_weekly:
+  texture: "koraquest:font/badges/badge_weekly"
+  ascent: 8
+  height: 9
+  char: "\uE405"
+
+kq_badge_monthly:
+  texture: "koraquest:font/badges/badge_monthly"
+  ascent: 8
+  height: 9
+  char: "\uE406"
+
+kq_badge_seasonal:
+  texture: "koraquest:font/badges/badge_seasonal"
+  ascent: 8
+  height: 9
+  char: "\uE407"
+
+kq_badge_ready:
+  texture: "koraquest:font/badges/badge_ready"
+  ascent: 8
+  height: 9
+  char: "\uE408"
+
+kq_badge_done:
+  texture: "koraquest:font/badges/badge_done"
+  ascent: 8
+  height: 9
+  char: "\uE409"
+
+kq_badge_pin:
+  texture: "koraquest:font/badges/badge_pin"
+  ascent: 8
+  height: 9
+  char: "\uE40A"
+
+kq_icon_streak:
+  texture: "koraquest:font/badges/icon_streak"
+  ascent: 8
+  height: 9
+  char: "\uE40B"
+
+kq_icon_season:
+  texture: "koraquest:font/badges/icon_season"
+  ascent: 8
+  height: 9
+  char: "\uE40C"

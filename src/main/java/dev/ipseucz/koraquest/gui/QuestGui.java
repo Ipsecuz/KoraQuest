@@ -2,23 +2,19 @@ package dev.ipseucz.koraquest.gui;
 
 import dev.ipseucz.koraquest.KoraQuestPlugin;
 import dev.ipseucz.koraquest.QuestManager;
-<<<<<<< HEAD
 import dev.ipseucz.koraquest.bedrock.BedrockFormService;
 import dev.ipseucz.koraquest.config.MessageService;
 import dev.ipseucz.koraquest.config.QuestConfig;
 import dev.ipseucz.koraquest.cycle.CycleSettings;
 import dev.ipseucz.koraquest.cycle.CycleState;
 import dev.ipseucz.koraquest.data.PlayerQuestData;
+import dev.ipseucz.koraquest.model.ItemSpec;
 import dev.ipseucz.koraquest.model.ObjectiveType;
-=======
-import dev.ipseucz.koraquest.config.MessageService;
-import dev.ipseucz.koraquest.config.QuestConfig;
-import dev.ipseucz.koraquest.data.PlayerQuestData;
-import dev.ipseucz.koraquest.model.Difficulty;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
 import dev.ipseucz.koraquest.model.QuestDefinition;
 import dev.ipseucz.koraquest.util.ItemBuilder;
+import dev.ipseucz.koraquest.util.SoundUtil;
 import dev.ipseucz.koraquest.util.Text;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -35,16 +31,11 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-<<<<<<< HEAD
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-=======
-import java.util.HashMap;
-import java.util.List;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,23 +46,16 @@ public final class QuestGui implements Listener {
     private final QuestManager manager;
     private final QuestConfig config;
     private final MessageService messages;
-<<<<<<< HEAD
     private final BedrockFormService bedrock;
     private final Map<UUID, Long> lastClicks = new ConcurrentHashMap<>();
     private final Map<UUID, ViewState> states = new ConcurrentHashMap<>();
 
     public QuestGui(KoraQuestPlugin plugin, QuestManager manager, QuestConfig config, MessageService messages,
                     BedrockFormService bedrock) {
-=======
-    private final Map<UUID, Long> lastClicks = new ConcurrentHashMap<>();
-
-    public QuestGui(KoraQuestPlugin plugin, QuestManager manager, QuestConfig config, MessageService messages) {
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         this.plugin = plugin;
         this.manager = manager;
         this.config = config;
         this.messages = messages;
-<<<<<<< HEAD
         this.bedrock = bedrock;
     }
 
@@ -131,28 +115,29 @@ public final class QuestGui implements Listener {
         states.put(player.getUniqueId(), state);
 
         QuestMenuHolder holder = new QuestMenuHolder(player.getUniqueId(), state, maxPage);
-        String title = apply(player, messages.raw("gui.title"), placeholders(player, state, maxPage));
-        Inventory inventory = Bukkit.createInventory(holder, config.guiSize(), Text.color(title));
+        Map<String, String> values = placeholders(player, state, maxPage);
+        Component title = resolveMenuTitle(player, cycle, values);
+        Inventory inventory = Bukkit.createInventory(holder, config.guiSize(), title);
         holder.inventory = inventory;
-        ItemStack filler = new ItemBuilder(config.fillerMaterial()).name(messages.rawOr("gui.filler-name", " ")).build();
+
+        ItemStack filler = buildFiller();
         for (int slot = 0; slot < inventory.getSize(); slot++) inventory.setItem(slot, filler);
 
-        Map<String, String> values = placeholders(player, state, maxPage);
         renderCycles(player, inventory, holder, cycle, values);
         setAction(inventory, holder, config.guiSlot("gui.filter", 46), Action.FILTER,
-                item(player, "gui.filter", Material.HOPPER, values));
+                guiButton(player, "gui.filter", Material.HOPPER, "koraquest:ui/btn_filter", values));
         setAction(inventory, holder, config.guiSlot("gui.sort", 47), Action.SORT,
-                item(player, "gui.sort", Material.COMPARATOR, values));
+                guiButton(player, "gui.sort", Material.COMPARATOR, "koraquest:ui/btn_sort", values));
         setAction(inventory, holder, config.guiSlot("gui.search", 48), Action.SEARCH,
-                item(player, "gui.search", Material.OAK_SIGN, values));
+                guiButton(player, "gui.search", Material.OAK_SIGN, "koraquest:ui/btn_search", values));
         setAction(inventory, holder, config.guiSlot("gui.claim-all", 49), Action.CLAIM_ALL,
-                item(player, "gui.claim-all", Material.CHEST_MINECART, values));
+                guiButton(player, "gui.claim-all", Material.CHEST_MINECART, "koraquest:ui/btn_claim_all", values));
         setAction(inventory, holder, config.guiSlot("gui.info", 50), Action.INFO,
-                item(player, "gui.info", Material.CLOCK, values));
+                guiButton(player, "gui.info", Material.CLOCK, "koraquest:ui/btn_info", values));
         if (page > 0) setAction(inventory, holder, config.guiSlot("gui.previous-page", 45), Action.PREVIOUS,
-                item(player, "gui.previous-page", Material.ARROW, values));
+                guiButton(player, "gui.previous-page", Material.ARROW, "koraquest:ui/btn_prev", values));
         if (page < maxPage) setAction(inventory, holder, config.guiSlot("gui.next-page", 53), Action.NEXT,
-                item(player, "gui.next-page", Material.ARROW, values));
+                guiButton(player, "gui.next-page", Material.ARROW, "koraquest:ui/btn_next", values));
 
         int from = page * pageSize;
         int to = Math.min(quests.size(), from + pageSize);
@@ -162,57 +147,39 @@ public final class QuestGui implements Listener {
             QuestDefinition quest = quests.get(index);
             inventory.setItem(slot, questItem(player, quest));
             holder.questSlots.put(slot, quest.id());
-=======
-    }
-
-    public void open(Player player) {
-        if (player == null || !player.isOnline()) {
-            return;
-        }
-        QuestMenuHolder holder = new QuestMenuHolder(player.getUniqueId());
-        Inventory inventory = Bukkit.createInventory(holder, config.guiSize(), Text.color(messages.raw("gui.title")));
-        holder.bind(inventory);
-
-        ItemStack filler = new ItemBuilder(config.fillerMaterial()).name(messages.raw("gui.filler-name")).build();
-        for (int slot = 0; slot < inventory.getSize(); slot++) {
-            inventory.setItem(slot, filler);
-        }
-
-        Map<String, String> global = guiPlaceholders();
-        setIfValid(inventory, config.guiSlot("gui.info", 4), configItem("gui.info", Material.CLOCK, global));
-        setIfValid(inventory, config.guiSlot("gui.active", 49), configItem("gui.active", Material.BOOK, global));
-        for (Difficulty difficulty : Difficulty.values()) {
-            String path = "gui.difficulties." + difficulty.key();
-            int fallbackSlot = switch (difficulty) {
-                case EASY -> 10;
-                case MEDIUM -> 13;
-                case HARD -> 16;
-            };
-            Material fallbackMaterial = switch (difficulty) {
-                case EASY -> Material.LIME_DYE;
-                case MEDIUM -> Material.YELLOW_DYE;
-                case HARD -> Material.RED_DYE;
-            };
-            setIfValid(inventory, config.guiSlot(path, fallbackSlot), difficultyItem(difficulty, config.guiMaterial(path, fallbackMaterial)));
-        }
-
-        int index = 0;
-        for (QuestDefinition quest : manager.dailyQuests()) {
-            if (index >= config.questSlots().size()) {
-                break;
-            }
-            int slot = config.questSlots().get(index++);
-            if (slot < 0 || slot >= inventory.getSize()) {
-                continue;
-            }
-            inventory.setItem(slot, questItem(player, quest));
-            holder.questSlot(slot, quest.id());
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
         }
         player.openInventory(inventory);
     }
 
-<<<<<<< HEAD
+    private Component resolveMenuTitle(Player player, String cycle, Map<String, String> values) {
+        CycleSettings settings = config.cycle(cycle);
+        String rawTitle;
+        if (config.resourcePackEnabled()) {
+            rawTitle = settings != null && !settings.guiTitle().isBlank()
+                    ? settings.guiTitle()
+                    : config.rspGuiTitle(cycle);
+        } else {
+            rawTitle = settings != null && !settings.guiTitle().isBlank()
+                    ? settings.guiTitle()
+                    : messages.raw("gui.title");
+        }
+        return Text.chatComponent(apply(player, rawTitle, values));
+    }
+
+    private ItemStack buildFiller() {
+        if (config.resourcePackEnabled()) {
+            return new ItemBuilder(Material.PAPER)
+                    .name(" ")
+                    .itemModel(config.rspFillerModel())
+                    .hideTooltip(true)
+                    .build();
+        }
+        return new ItemBuilder(config.fillerMaterial())
+                .name(messages.rawOr("gui.filler-name", " "))
+                .hideTooltip(true)
+                .build();
+    }
+
     private void renderCycles(Player player, Inventory inventory, QuestMenuHolder holder, String current, Map<String, String> values) {
         List<CycleSettings> visibleCycles = config.cycles().values().stream()
                 .filter(CycleSettings::enabled)
@@ -223,17 +190,25 @@ public final class QuestGui implements Listener {
         for (int index = 0; index < visibleCycles.size(); index++) {
             CycleSettings settings = visibleCycles.get(index);
             int slot = slots[index];
+            boolean selected = settings.name().equals(current);
             Map<String, String> map = new HashMap<>(values);
             map.put("%cycle%", settings.name());
             map.put("%cycle_name%", settings.displayName());
             String cycleResetTime = manager.resetTimeText(settings.name());
             map.put("%reset_time%", cycleResetTime);
             map.put("%cycle_reset_time%", cycleResetTime);
-            map.put("%cycle_selected%", settings.name().equals(current)
-                    ? messages.rawOr("gui.cycle-selected", "&#75FF75Đang chọn") : "");
-            inventory.setItem(slot, new ItemBuilder(settings.name().equals(current) ? Material.ENDER_EYE : Material.ENDER_PEARL)
+            map.put("%cycle_selected%", selected ? messages.rawOr("gui.cycle-selected", "&#75FF75Đang chọn") : "");
+            Material fallbackMat = selected ? Material.ENDER_EYE : settings.iconMaterial();
+            ItemBuilder builder = new ItemBuilder(fallbackMat)
                     .name(apply(player, messages.raw("gui.cycle.name"), map))
-                    .lore(parse(player, "gui.cycle.lore", map)).build());
+                    .lore(parse(player, "gui.cycle.lore", map))
+                    .glow(selected);
+            if (config.resourcePackEnabled()) {
+                builder.itemModel(selected ? settings.selectedItemModel() : settings.itemModel());
+            }
+            int cmd = selected ? settings.selectedCustomModelData() : settings.customModelData();
+            if (cmd > 0) builder.customModelData(cmd);
+            inventory.setItem(slot, builder.build());
             holder.cycleSlots.put(slot, settings.name());
         }
     }
@@ -260,7 +235,7 @@ public final class QuestGui implements Listener {
         Comparator<QuestDefinition> comparator = switch (sort) {
             case DIFFICULTY -> Comparator.comparing(QuestDefinition::difficulty).thenComparing(QuestDefinition::id);
             case PROGRESS -> Comparator.<QuestDefinition>comparingDouble(q -> ratio(data.progressOf(state.instanceId(), q.id()), q.required())).reversed();
-            case NAME -> Comparator.comparing(q -> messages.questName(q).toLowerCase(Locale.ROOT));
+            case NAME -> Comparator.comparing(q -> Text.plain(messages.questName(q)).toLowerCase(Locale.ROOT));
         };
         return manager.quests(player, cycle).stream().filter(quest -> {
             boolean active = data.isActive(state.instanceId(), quest.id());
@@ -274,7 +249,7 @@ public final class QuestGui implements Listener {
                 case COMPLETED -> completed;
             };
             boolean text = term.isBlank() || quest.id().contains(term)
-                    || messages.questName(quest).toLowerCase(Locale.ROOT).contains(term)
+                    || Text.plain(messages.questName(quest)).toLowerCase(Locale.ROOT).contains(term)
                     || quest.type().name().toLowerCase(Locale.ROOT).contains(term);
             return status && text;
         }).sorted(comparator).toList();
@@ -289,21 +264,68 @@ public final class QuestGui implements Listener {
         boolean active = cycle != null && data.isActive(cycle.instanceId(), quest.id());
         boolean completed = cycle != null && data.isCompleted(cycle.instanceId(), quest.id());
         boolean ready = active && progress >= quest.required();
+        boolean pinned = manager.tracker().isPinned(player.getUniqueId(), quest.id());
+
         Map<String, String> map = new HashMap<>(manager.placeholders(player, quest, progress));
         String statusKey = completed ? "completed" : ready ? "ready" : active ? "active" : "available";
-        map.put("%status%", messages.rawOr("gui.status." + statusKey, fallbackStatus(statusKey)));
-        map.put("%progress_bar%", manager.progressBar(progress, quest.required(), 20));
+        map.put("%status%", statusBadge(statusKey, pinned));
+        map.put("%progress_bar%", manager.progressBar(progress, quest.required(), 14));
+
         List<String> lore = new ArrayList<>();
         for (String line : quest.lore()) lore.add(apply(player, line, map));
         lore.addAll(parse(player, "gui.quest.details", map));
-        lore.addAll(parse(player, "gui.quest.actions." + (completed ? "completed" : ready ? "ready" : active ? "active" : "available"), map));
-        return new ItemBuilder(quest.material()).name(apply(player, messages.questName(quest), map)).lore(lore).build();
+        lore.addAll(parse(player, "gui.quest.actions." + statusKey, map));
+
+        ItemStack base = manager.integrations().resolveItemStack(quest.iconSpec(), quest.material());
+        ItemBuilder builder = ItemBuilder.from(base)
+                .name(apply(player, messages.questName(quest), map))
+                .lore(lore)
+                .glow(ready || pinned);
+
+        if (!quest.itemModel().isBlank()) {
+            builder.itemModel(quest.itemModel());
+        } else if (config.resourcePackEnabled()) {
+            if (completed) builder.itemModel("koraquest:ui/status_completed");
+            else if (ready) builder.itemModel("koraquest:ui/status_ready");
+        }
+        if (quest.customModelData() > 0) {
+            builder.customModelData(quest.customModelData());
+        }
+        String tooltip = !quest.tooltipStyle().isBlank()
+                ? quest.tooltipStyle()
+                : config.rspTooltipStyle(completed ? "completed" : ready ? "ready" : quest.difficulty().key());
+        if (!tooltip.isBlank()) {
+            builder.tooltipStyle(tooltip);
+        }
+        return builder.build();
     }
 
-    private ItemStack item(Player player, String path, Material fallback, Map<String, String> map) {
-        return new ItemBuilder(config.guiMaterial(path, fallback))
+    private String statusBadge(String statusKey, boolean pinned) {
+        String text = messages.rawOr("gui.status." + statusKey, fallbackStatus(statusKey));
+        if (!config.resourcePackEnabled()) {
+            return pinned ? text + " &#FFD36A★" : text;
+        }
+        String glyph = switch (statusKey) {
+            case "ready" -> "<white><font:koraquest:badges>\uE108</font></white> ";
+            case "completed" -> "<white><font:koraquest:badges>\uE109</font></white> ";
+            default -> "";
+        };
+        String pinGlyph = pinned ? " <white><font:koraquest:badges>\uE10A</font></white>" : "";
+        return glyph + text + pinGlyph;
+    }
+
+    private ItemStack guiButton(Player player, String path, Material fallback, String defaultRspModel, Map<String, String> map) {
+        ItemSpec spec = config.guiItemSpec(path, fallback, defaultRspModel);
+        ItemStack base = manager.integrations().resolveItemStack(spec.iconSpec(), spec.material());
+        return ItemBuilder.from(base)
                 .name(apply(player, messages.raw(path + ".name"), map))
-                .lore(parse(player, path + ".lore", map)).build();
+                .lore(parse(player, path + ".lore", map))
+                .itemModel(spec.itemModel())
+                .customModelData(spec.customModelData())
+                .tooltipStyle(spec.tooltipStyle())
+                .hideTooltip(spec.hideTooltip())
+                .glow(spec.glow())
+                .build();
     }
 
     private List<String> parse(Player player, String path, Map<String, String> map) {
@@ -337,9 +359,9 @@ public final class QuestGui implements Listener {
         map.put("%active_count%", String.valueOf(manager.playerData(player.getUniqueId()).activeCount(state.cycle())));
         map.put("%streak%", String.valueOf(manager.playerData(player.getUniqueId()).profile().dailyStreak()));
         map.put("%season_level%", String.valueOf(manager.playerData(player.getUniqueId()).profile().seasonLevel()));
+        map.put("%next_milestone%", manager.nextMilestoneText(state.cycle(), player.getUniqueId()));
         return map;
     }
-
 
     private String fallbackStatus(String key) {
         return switch (key) {
@@ -372,76 +394,10 @@ public final class QuestGui implements Listener {
         if (slot < 0 || slot >= inventory.getSize()) return;
         inventory.setItem(slot, item);
         holder.actions.put(slot, action);
-=======
-    public boolean isQuestMenu(Inventory inventory) {
-        return inventory != null && inventory.getHolder() instanceof QuestMenuHolder;
-    }
-
-    private ItemStack difficultyItem(Difficulty difficulty, Material material) {
-        Map<String, String> placeholders = new HashMap<>();
-        placeholders.put("%daily_count%", String.valueOf(manager.dailyQuests(difficulty).size()));
-        placeholders.put("%daily_weight%", String.valueOf(config.dailyChancePercent(difficulty)));
-        return new ItemBuilder(material)
-                .name(messages.raw("gui.difficulty." + difficulty.key() + ".name"))
-                .lore(parse("gui.difficulty." + difficulty.key() + ".lore", placeholders))
-                .build();
-    }
-
-    private ItemStack questItem(Player player, QuestDefinition quest) {
-        PlayerQuestData playerData = manager.playerData(player.getUniqueId());
-        int progress = playerData.progressOf(quest.id());
-        boolean active = playerData.isActive(quest.id());
-        boolean completed = playerData.isCompleted(quest.id());
-        boolean ready = active && progress >= quest.required();
-        Map<String, String> placeholders = new HashMap<>(manager.placeholders(player, quest, progress));
-        List<String> lore = new ArrayList<>();
-        for (String line : messages.questLore(quest)) {
-            lore.add(Text.placeholders(line, placeholders));
-        }
-        lore.addAll(parse("gui.quest.details", placeholders));
-        String state = completed ? "completed" : ready ? "ready" : active ? "active" : "available";
-        lore.addAll(parse("gui.quest.state." + state, placeholders));
-        return new ItemBuilder(quest.material()).name(messages.questName(quest)).lore(lore).build();
-    }
-
-    private ItemStack configItem(String path, Material fallback, Map<String, String> placeholders) {
-        return new ItemBuilder(config.guiMaterial(path, fallback))
-                .name(Text.placeholders(messages.raw(path + ".name"), placeholders))
-                .lore(parse(path + ".lore", placeholders))
-                .build();
-    }
-
-    private List<String> parse(String path, Map<String, String> placeholders) {
-        List<String> result = new ArrayList<>();
-        for (String line : messages.rawList(path)) {
-            result.add(Text.placeholders(line, placeholders));
-        }
-        return result;
-    }
-
-    private Map<String, String> guiPlaceholders() {
-        Map<String, String> map = new HashMap<>();
-        map.put("%reset_time%", Text.formatDuration(manager.millisUntilReset()));
-        map.put("%daily_total%", String.valueOf(manager.dailyQuests().size()));
-        map.put("%easy_count%", String.valueOf(manager.dailyQuests(Difficulty.EASY).size()));
-        map.put("%medium_count%", String.valueOf(manager.dailyQuests(Difficulty.MEDIUM).size()));
-        map.put("%hard_count%", String.valueOf(manager.dailyQuests(Difficulty.HARD).size()));
-        map.put("%easy_chance%", String.valueOf(config.dailyChancePercent(Difficulty.EASY)));
-        map.put("%medium_chance%", String.valueOf(config.dailyChancePercent(Difficulty.MEDIUM)));
-        map.put("%hard_chance%", String.valueOf(config.dailyChancePercent(Difficulty.HARD)));
-        return map;
-    }
-
-    private void setIfValid(Inventory inventory, int slot, ItemStack item) {
-        if (slot >= 0 && slot < inventory.getSize()) {
-            inventory.setItem(slot, item);
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onClick(InventoryClickEvent event) {
-<<<<<<< HEAD
         if (!(event.getWhoClicked() instanceof Player player)) return;
         Inventory top = event.getView().getTopInventory();
         if (!(top.getHolder() instanceof QuestMenuHolder holder)) return;
@@ -451,16 +407,19 @@ public final class QuestGui implements Listener {
         int slot = event.getRawSlot();
         if (holder.confirmQuest != null) {
             if (slot == 11) manager.cancel(player, holder.confirmQuest);
+            else SoundUtil.play(player, config.soundFor("ui-click"), 0.7F, 1.0F);
             openJava(player, holder.state);
             return;
         }
         String cycle = holder.cycleSlots.get(slot);
         if (cycle != null) {
+            SoundUtil.play(player, config.soundFor("tab-switch"), 0.8F, 1.05F);
             openJava(player, new ViewState(cycle, 0, holder.state.view(), holder.state.sort(), holder.state.search()));
             return;
         }
         Action action = holder.actions.get(slot);
         if (action != null) {
+            SoundUtil.play(player, config.soundFor("ui-click"), 0.7F, 1.05F);
             switch (action) {
                 case PREVIOUS -> openJava(player, holder.state.withPage(holder.state.page() - 1));
                 case NEXT -> openJava(player, holder.state.withPage(holder.state.page() + 1));
@@ -470,7 +429,7 @@ public final class QuestGui implements Listener {
                     player.closeInventory();
                     messages.send(player, "search-instruction", Map.of("%cycle%", holder.state.cycle()));
                 }
-                case CLAIM_ALL -> { manager.claimAll(player, holder.state.cycle()); refresh(player, holder.state); }
+                case CLAIM_ALL -> { manager.claimAll(player, holder.state.cycle()); refresh(player, holder.state, top); }
                 case INFO -> { }
             }
             return;
@@ -485,9 +444,12 @@ public final class QuestGui implements Listener {
         boolean active = state != null && data.isActive(state.instanceId(), quest.id());
         if (click == ClickType.MIDDLE || click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
             if (player.hasPermission("koraquest.command.reroll")) manager.reroll(player, quest.id()); else messages.send(player, "no-permission");
+        } else if (click == ClickType.SHIFT_RIGHT && active) {
+            manager.pinQuest(player, quest.id());
         } else if (click.isShiftClick() && quest.type() == ObjectiveType.ITEM_SUBMIT) {
             manager.submitItems(player, quest.id(), Integer.MAX_VALUE);
         } else if (click == ClickType.RIGHT && active) {
+            SoundUtil.play(player, config.soundFor("ui-click"), 0.7F, 0.9F);
             openConfirm(player, holder.state, quest);
             return;
         } else if (click == ClickType.LEFT) {
@@ -497,78 +459,37 @@ public final class QuestGui implements Listener {
                 if (player.hasPermission("koraquest.command.accept")) manager.accept(player, quest.id()); else messages.send(player, "no-permission");
             }
         }
-        refresh(player, holder.state);
+        refresh(player, holder.state, top);
     }
 
     private void openConfirm(Player player, ViewState state, QuestDefinition quest) {
         QuestMenuHolder holder = new QuestMenuHolder(player.getUniqueId(), state, 0);
         holder.confirmQuest = quest.id();
-        Inventory inventory = Bukkit.createInventory(holder, 27, Text.color(messages.raw("gui.confirm.title")));
+        Component title = config.resourcePackEnabled()
+                ? Text.chatComponent(config.rspConfirmTitle())
+                : Text.chatComponent(messages.raw("gui.confirm.title"));
+        Inventory inventory = Bukkit.createInventory(holder, 27, title);
         holder.inventory = inventory;
-        ItemStack filler = new ItemBuilder(Material.BLACK_STAINED_GLASS_PANE).name(" ").build();
+        ItemStack filler = buildFiller();
         for (int slot = 0; slot < 27; slot++) inventory.setItem(slot, filler);
-        inventory.setItem(11, item(player, "gui.confirm.yes", Material.LIME_CONCRETE, Map.of("%quest_name%", messages.questName(quest))));
-        inventory.setItem(15, item(player, "gui.confirm.no", Material.RED_CONCRETE, Map.of("%quest_name%", messages.questName(quest))));
+        Map<String, String> map = Map.of("%quest_name%", messages.questName(quest));
+        inventory.setItem(11, guiButton(player, "gui.confirm.yes", Material.LIME_CONCRETE, "koraquest:ui/btn_confirm_yes", map));
+        inventory.setItem(15, guiButton(player, "gui.confirm.no", Material.RED_CONCRETE, "koraquest:ui/btn_confirm_no", map));
         player.openInventory(inventory);
     }
 
-    private void refresh(Player player, ViewState state) {
-        plugin.scheduler().runEntityLater(player, () -> { if (player.isOnline()) openJava(player, state); }, 2L);
-=======
-        if (!(event.getWhoClicked() instanceof Player player)) {
-            return;
-        }
-        QuestMenuHolder holder = holder(event.getView().getTopInventory());
-        if (holder == null) {
-            return;
-        }
-
-        event.setCancelled(true);
-        event.setResult(Event.Result.DENY);
-        if (!holder.owner().equals(player.getUniqueId())) {
-            return;
-        }
-
-        Inventory openedMenu = event.getView().getTopInventory();
-        int rawSlot = event.getRawSlot();
-        if (rawSlot < 0 || rawSlot >= event.getView().getTopInventory().getSize()) {
-            return;
-        }
-        String questId = holder.questId(rawSlot);
-        if (questId == null || !allowClick(player)) {
-            return;
-        }
-        ClickType click = event.getClick();
-        if (click != ClickType.LEFT && click != ClickType.RIGHT) {
-            return;
-        }
-
-        PlayerQuestData data = manager.playerData(player.getUniqueId());
-        QuestDefinition quest = config.quest(questId);
-        if (quest == null) {
-            messages.send(player, "quest-not-found", Map.of("%quest_id%", questId));
-            refreshLater(player, openedMenu);
-            return;
-        }
-        if (click == ClickType.RIGHT) {
-            if (data.isActive(questId)) {
-                manager.cancel(player, questId);
+    private void refresh(Player player, ViewState state, Inventory expectedMenu) {
+        plugin.scheduler().runEntityLater(player, () -> {
+            if (!player.isOnline()) return;
+            Inventory current = player.getOpenInventory().getTopInventory();
+            if (current == expectedMenu && isQuestMenu(current)) {
+                openJava(player, state);
             }
-            refreshLater(player, openedMenu);
-            return;
-        }
-        if (data.isActive(questId)) {
-            manager.complete(player, questId);
-        } else {
-            manager.accept(player, questId);
-        }
-        refreshLater(player, openedMenu);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
+        }, 2L);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onDrag(InventoryDragEvent event) {
-<<<<<<< HEAD
         if (event.getView().getTopInventory().getHolder() instanceof QuestMenuHolder) {
             event.setCancelled(true); event.setResult(Event.Result.DENY);
         }
@@ -577,24 +498,10 @@ public final class QuestGui implements Listener {
     @EventHandler public void onQuit(PlayerQuitEvent event) {
         lastClicks.remove(event.getPlayer().getUniqueId());
         states.remove(event.getPlayer().getUniqueId());
-=======
-        QuestMenuHolder holder = holder(event.getView().getTopInventory());
-        if (holder == null) {
-            return;
-        }
-        event.setCancelled(true);
-        event.setResult(Event.Result.DENY);
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        lastClicks.remove(event.getPlayer().getUniqueId());
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     private boolean allowClick(Player player) {
         long now = System.nanoTime();
-<<<<<<< HEAD
         Long prior = lastClicks.put(player.getUniqueId(), now);
         return prior == null || now - prior >= CLICK_DEBOUNCE_NANOS;
     }
@@ -610,35 +517,10 @@ public final class QuestGui implements Listener {
         ViewState withPage(int value) { return new ViewState(cycle, value, view, sort, search); }
         ViewState withView(View value) { return new ViewState(cycle, page, value, sort, search); }
         ViewState withSort(Sort value) { return new ViewState(cycle, page, view, value, search); }
-=======
-        Long previous = lastClicks.put(player.getUniqueId(), now);
-        return previous == null || now - previous >= CLICK_DEBOUNCE_NANOS;
-    }
-
-    private void refreshLater(Player player, Inventory expectedMenu) {
-        plugin.scheduler().runEntityLater(player, () -> {
-            if (!player.isOnline()) {
-                return;
-            }
-            Inventory current = player.getOpenInventory().getTopInventory();
-            if (current == expectedMenu && isQuestMenu(current)) {
-                open(player);
-            }
-        }, 1L);
-    }
-
-    private QuestMenuHolder holder(Inventory inventory) {
-        if (inventory == null) {
-            return null;
-        }
-        InventoryHolder holder = inventory.getHolder();
-        return holder instanceof QuestMenuHolder menu ? menu : null;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     private static final class QuestMenuHolder implements InventoryHolder {
         private final UUID owner;
-<<<<<<< HEAD
         private final ViewState state;
         private final int maxPage;
         private final Map<Integer, String> questSlots = new HashMap<>();
@@ -648,34 +530,5 @@ public final class QuestGui implements Listener {
         private Inventory inventory;
         private QuestMenuHolder(UUID owner, ViewState state, int maxPage) { this.owner = owner; this.state = state; this.maxPage = maxPage; }
         @Override public Inventory getInventory() { return inventory; }
-=======
-        private final Map<Integer, String> questSlots = new HashMap<>();
-        private Inventory inventory;
-
-        private QuestMenuHolder(UUID owner) {
-            this.owner = owner;
-        }
-
-        private UUID owner() {
-            return owner;
-        }
-
-        private void bind(Inventory inventory) {
-            this.inventory = inventory;
-        }
-
-        private void questSlot(int slot, String questId) {
-            questSlots.put(slot, questId);
-        }
-
-        private String questId(int slot) {
-            return questSlots.get(slot);
-        }
-
-        @Override
-        public Inventory getInventory() {
-            return inventory;
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 }

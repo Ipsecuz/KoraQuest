@@ -1,56 +1,62 @@
 prefix: '&#FFB84D&lᴋᴏʀᴀǫᴜᴇꜱᴛ &8» &f'
 messages:
-<<<<<<< HEAD
   no-permission: '%prefix%&#FF6B6BYou do not have permission to do this.'
-  player-only: '%prefix%&#FF6B6BThis command can only be used in game.'
-  player-not-found: '%prefix%&#FF6B6BThe player is not online.'
+  player-only: '%prefix%&#FF6B6BThis command can only be used in-game.'
+  player-not-found: '%prefix%&#FF6B6BThat player is not online.'
   unknown-command: '%prefix%&#FF6B6BUnknown command. Use &e/quest help&#FF6B6B.'
-  loading: '%prefix%&#FFD36ADữ liệu đang được tải, hãy thử lại sau một chút.'
-  data-load-failed: '%prefix%&#FF6B6BCould not load quest data. Please try again and check the database if this continues.'
-  reloaded: '%prefix%&#75FF75Configuration, language, cycles and quests reloaded.'
-  reload-failed: '%prefix%&#FF6B6BReload thất bại. Hãy xem console để biết chi tiết.'
-  forced-reset: '%prefix%&#75FF75Đã reset chu kỳ %cycle%&#75FF75.'
-  cycle-reset: '&#FFB84D&lKoraQuest &8» &#FFD36AChu kỳ %cycle% &#FFD36Ađã được làm mới với &f%amount% &#FFD36Anhiệm vụ.'
-  cycle-not-found: '%prefix%&#FF6B6BKhông tìm thấy cycle &f%cycle%&#FF6B6B.'
-  cycle-reset-processing: '%prefix%&#FFD36ACycle &f%cycle% &#FFD36Ađang được reset.'
-  cycle-reset-failed: '%prefix%&#FF6B6BUnable to persist cycle &f%cycle%&#FF6B6B. Check the database and console.'
-  cycle-reset-locked: '%prefix%&#FFD36AMột backend khác đang xử lý reset cycle &f%cycle%&#FFD36A.'
+  loading: '%prefix%&#FFD36AQuest data is loading, please try again shortly.'
+  data-load-failed: '%prefix%&#FF6B6BCould not load quest data. Please try again and check the database if this persists.'
+  reloaded: '%prefix%&#75FF75Reloaded configuration, language, cycles and quests.'
+  reload-failed: '%prefix%&#FF6B6BReload failed. Check the server console for details.'
+  forced-reset: '%prefix%&#75FF75Rotated cycle %cycle%&#75FF75.'
+  cycle-reset: '&#FFB84D&lKoraQuest &8» &#FFD36ACycle %cycle% &#FFD36Ahas refreshed with &f%amount% &#FFD36Aquests.'
+  cycle-not-found: '%prefix%&#FF6B6BCycle &f%cycle% &#FF6B6Bwas not found.'
+  cycle-reset-processing: '%prefix%&#FFD36ACycle &f%cycle% &#FFD36Ais already being rotated.'
+  cycle-reset-failed: '%prefix%&#FF6B6BUnable to persist cycle &f%cycle%&#FF6B6B. Check database and console.'
+  cycle-reset-locked: '%prefix%&#FFD36AAnother server node is currently rotating cycle &f%cycle%&#FFD36A.'
   quest-not-found: '%prefix%&#FF6B6BQuest &f%quest_id% &#FF6B6Bwas not found.'
-  quest-not-in-cycle: '%prefix%&#FF6B6BNhiệm vụ này không khả dụng trong cycle &f%cycle%&#FF6B6B.'
-  quest-already-active: '%prefix%&#FFD36ABạn đang làm nhiệm vụ này.'
-  quest-already-completed: '%prefix%&#FF6B6BBạn đã hoàn thành nhiệm vụ này trong cycle hiện tại.'
-  quest-active-limit: '%prefix%&#FF6B6BBạn chỉ có thể nhận tối đa &f%limit% &#FF6B6Bnhiệm vụ trong cycle này.'
+  quest-not-in-cycle: '%prefix%&#FF6B6BThis quest is not active in cycle &f%cycle%&#FF6B6B.'
+  quest-already-active: '%prefix%&#FFD36AYou have already accepted this quest.'
+  quest-already-completed: '%prefix%&#FF6B6BYou already completed this quest during the current cycle.'
+  quest-active-limit: '%prefix%&#FF6B6BYou can only have &f%limit% &#FF6B6Bactive quests in this cycle.'
   quest-accepted: '%prefix%&#75FF75Accepted quest &#FFFFFF%quest_name%&#75FF75.'
   quest-cancelled: '%prefix%&#FFD36ACancelled quest &#FFFFFF%quest_name%&#FFD36A.'
-  quest-not-active: '%prefix%&#FF6B6BBạn chưa nhận nhiệm vụ này.'
-  quest-not-ready: '%prefix%&#FFD36ANhiệm vụ chưa hoàn tất: &f%progress%&7/&f%required%&#FFD36A.'
-  quest-cooldown: '%prefix%&#FFD36ABạn có thể nhận lại nhiệm vụ sau &f%time%&#FFD36A.'
+  quest-not-active: '%prefix%&#FF6B6BYou have not accepted this quest.'
+  quest-not-ready: '%prefix%&#FFD36AQuest is not ready yet: &f%progress%&7/&f%required%&#FFD36A.'
+  quest-cooldown: '%prefix%&#FFD36AYou can accept this quest again in &f%time%&#FFD36A.'
   quest-progress: '%prefix%&#7DE2FF%quest_name% &8» &f%progress%&7/&f%required% &8(&f%percent%%%&8)'
-  quest-ready: '%prefix%&#75FF75Quest &#FFFFFF%quest_name% &#75FF75is ready to claim.'
-  quest-completed: '%prefix%&#75FF75Completed &#FFFFFF%quest_name%&#75FF75! Rewards were delivered safely.'
-  quest-action-usage: '%prefix%&#FFD36ADùng: &e/quest %action% <quest-id>'
-  requirement-failed: '%prefix%&#FF6B6BBạn chưa đạt yêu cầu: &f%requirement%'
+  quest-ready: '%prefix%&#75FF75Quest &#FFFFFF%quest_name% &#75FF75is ready to claim!'
+  quest-completed: '%prefix%&#75FF75Completed &#FFFFFF%quest_name%&#75FF75! Rewards have been safely delivered.'
+  quest-pinned: '%prefix%&#FFD36APinned quest &#FFFFFF%quest_name% &#FFD36Ato your BossBar.'
+  quest-unpinned: '%prefix%&#8A8A8AUnpinned quest &#FFFFFF%quest_name%&#8A8A8A.'
+  quest-unpinned-generic: '%prefix%&#8A8A8AQuest BossBar tracker hidden.'
+  quest-not-pinned: '%prefix%&#FFD36AYou do not have a pinned quest.'
+  milestone-reached: '%prefix%&#FFB84DReached %milestone% &#FFB84D(%amount% quests - %cycle_name%&#FFB84D)! Delivering rewards.'
+  milestones-header: '&#FFB84D&lKoraQuest &8— &#FFFFFFMilestones for %cycle_name% &8(&a%completed%&8)'
+  milestones-empty: '%prefix%&#FFD36ACycle %cycle_name% &#FFD36Ahas no milestones configured.'
+  quest-action-usage: '%prefix%&#FFD36AUsage: &e/quest %action% <quest-id>'
+  requirement-failed: '%prefix%&#FF6B6BRequirement not met: &f%requirement%'
   reward-processing: '%prefix%&#7DE2FFSafely processing your reward...'
-  reward-command-failed: '%prefix%&#FF6B6BPhần thưởng đang tạm chờ do một lệnh bị lỗi. Hệ thống sẽ tự thử lại.'
-  reward-retry-started: '%prefix%&#75FF75Đã đưa &f%amount% &#75FF75reward claim vào hàng đợi thử lại.'
-  reward-retry-failed: '%prefix%&#FF6B6BKhông thể đọc hàng đợi phần thưởng. Xem console để biết chi tiết.'
-  reroll-disabled: '%prefix%&#FF6B6BReroll is disabled.'
-  reroll-blocked: '%prefix%&#FF6B6BNhiệm vụ này không cho phép reroll.'
-  reroll-active-denied: '%prefix%&#FFD36AHãy hủy nhiệm vụ đang nhận trước khi reroll.'
-  reroll-no-candidate: '%prefix%&#FF6B6BKhông còn nhiệm vụ phù hợp để reroll.'
+  reward-command-failed: '%prefix%&#FF6B6BA reward command failed and was queued for automatic retry.'
+  reward-retry-started: '%prefix%&#75FF75Queued &f%amount% &#75FF75pending reward claims for retry.'
+  reward-retry-failed: '%prefix%&#FF6B6BCould not load pending reward queue. Check console.'
+  reroll-disabled: '%prefix%&#FF6B6BQuest rerolling is disabled.'
+  reroll-blocked: '%prefix%&#FF6B6BThis quest cannot be rerolled.'
+  reroll-active-denied: '%prefix%&#FFD36ACancel this active quest before rerolling it.'
+  reroll-no-candidate: '%prefix%&#FF6B6BNo eligible replacement quests are available.'
   reroll-no-funds: '%prefix%&#FF6B6BYou cannot afford this reroll.'
-  reroll-payment-failed: '%prefix%&#FF6B6BKhông thể trừ phí reroll. Không có thay đổi nào được lưu.'
-  reroll-success: '%prefix%&#75FF75Đã đổi &#FFFFFF%old_quest% &#75FF75thành &#FFFFFF%new_quest%&#75FF75. Lượt miễn phí còn lại: &f%remaining%&#75FF75.'
-  streak-updated: '%prefix%&#FFB84DStreak ngày: &f%streak% &8• &#FFD36AKỷ lục: &f%best%'
-  season-level-up: '%prefix%&#DFA7FFSeason Level tăng lên &f%level% &#DFA7FFvới &f%xp% XP&#DFA7FF.'
-  submit-invalid-quest: '%prefix%&#FF6B6BNhiệm vụ này không phải objective ITEM_SUBMIT.'
-  submit-no-items: '%prefix%&#FFD36ABạn không có vật phẩm phù hợp để nộp.'
-  submit-success: '%prefix%&#75FF75Đã nộp &f%amount% %item%&#75FF75.'
-  submit-usage: '%prefix%&#FFD36ADùng: &e/quest submit <quest-id> [amount]'
-  search-usage: '%prefix%&#FFD36ADùng: &e/quest search [cycle] <từ khóa>'
-  search-instruction: '%prefix%&#7DE2FFDùng &f/quest search %cycle% <từ khóa> &#7DE2FFđể tìm quest theo tên, ID hoặc objective.'
-  active-empty: '%prefix%&#FFD36ABạn chưa nhận nhiệm vụ nào.'
-  active-header: '&#FFB84D&lKoraQuest &8— &#FFFFFFNhiệm vụ đang nhận'
+  reroll-payment-failed: '%prefix%&#FF6B6BCould not process reroll payment. No changes were saved.'
+  reroll-success: '%prefix%&#75FF75Rerolled &#FFFFFF%old_quest% &#75FF75into &#FFFFFF%new_quest%&#75FF75. Free rerolls left: &f%remaining%&#75FF75.'
+  streak-updated: '%prefix%&#FFB84DDaily streak: &f%streak% &8• &#FFD36ABest: &f%best%'
+  season-level-up: '%prefix%&#DFA7FFSeason Level increased to &f%level% &#DFA7FF(&f%xp% XP&#DFA7FF)!'
+  submit-invalid-quest: '%prefix%&#FF6B6BThis quest does not use the ITEM_SUBMIT objective.'
+  submit-no-items: '%prefix%&#FFD36AYou do not have matching items to submit.'
+  submit-success: '%prefix%&#75FF75Submitted &f%amount% %item%&#75FF75.'
+  submit-usage: '%prefix%&#FFD36AUsage: &e/quest submit <quest-id> [amount]'
+  search-usage: '%prefix%&#FFD36AUsage: &e/quest search [cycle] <keyword>'
+  search-instruction: '%prefix%&#7DE2FFUse &f/quest search %cycle% <keyword> &#7DE2FFto search by name, ID or objective.'
+  active-empty: '%prefix%&#FFD36AYou have no active quests.'
+  active-header: '&#FFB84D&lKoraQuest &8— &#FFFFFFActive Quests'
   active-line: '&#8A8A8A• &#FFFFFF%quest_name% &8[&f%cycle_name%&8] &7%progress%/%required%'
   version-line: '%prefix%&7Version: &f%current% &8• &7Platform: &f%platform% &8• &7Storage: &f%storage%'
   update-disabled: '%prefix%&#FFD36AThe update checker is disabled.'
@@ -68,28 +74,28 @@ messages:
     - '&7Update to receive the latest fixes, optimizations and features.'
   update-button: '&#7DE2FF&l[ OPEN DOWNLOAD PAGE ]'
   update-hover: '&fOpen KoraQuest on SpigotMC'
-  admin-create-usage: '%prefix%&#FFD36ADùng: &e/quest admin create <id> <cycle> <easy|medium|hard> <type> <target> <required> [material]'
-  admin-created: '%prefix%&#75FF75Đã tạo quest &f%quest_id%&#75FF75.'
-  admin-create-failed: '%prefix%&#FF6B6BKhông thể tạo quest &f%quest_id%&#FF6B6B: %result%.'
-  admin-delete-usage: '%prefix%&#FFD36ADùng: &e/quest admin delete <id>'
-  admin-deleted: '%prefix%&#75FF75Đã xóa quest &f%quest_id%&#75FF75.'
-  admin-progress-usage: '%prefix%&#FFD36ADùng: &e/quest admin progress <player> <quest-id> <amount>'
-  admin-progressed: '%prefix%&#75FF75Đã cộng &f%amount% &#75FF75tiến độ quest &f%quest_id% &#75FF75cho &f%player%&#75FF75.'
-  admin-progress-failed: '%prefix%&#FF6B6BKhông thể cộng tiến độ; player có thể chưa nhận quest.'
-  invalid-material: '%prefix%&#FF6B6BMaterial không hợp lệ.'
-  invalid-number: '%prefix%&#FF6B6BSố nhập vào không hợp lệ.'
-  invalid-type: '%prefix%&#FF6B6BObjective, difficulty hoặc dữ liệu nhập vào không hợp lệ.'
-  validation-ok: '%prefix%&#75FF75Không phát hiện lỗi cấu hình quest.'
-  validation-header: '%prefix%&#FFD36AĐã phát hiện &f%count% &#FFD36Alỗi cấu hình:'
-  editor-prompt: '%prefix%&#7DE2FFNhập giá trị mới cho &f%field%&#7DE2FF trong chat. Gõ &fcancel &#7DE2FFđể hủy.'
-  editor-cancelled: '%prefix%&#FFD36AĐã hủy thao tác editor.'
-  editor-updated: '%prefix%&#75FF75Đã cập nhật quest &f%quest_id%&#75FF75.'
-  editor-update-failed: '%prefix%&#FF6B6BKhông thể cập nhật quest &f%quest_id%&#FF6B6B. Giá trị có thể không hợp lệ.'
-  editor-invalid-value: '%prefix%&#FF6B6BGiá trị &f%value% &#FF6B6Bkhông hợp lệ.'
-  editor-delete-cancelled: '%prefix%&#FFD36AKhông xóa quest vì chuỗi xác nhận không đúng.'
-  editor-valid: '%prefix%&#75FF75Quest &f%quest_id% &#75FF75hợp lệ.'
-  editor-invalid: '%prefix%&#FF6B6BQuest &f%quest_id% &#FF6B6Bcó &f%errors% &#FF6B6Blỗi.'
-  editor-test-reward: '%prefix%&#FFD36AĐang chạy reward test cho &f%quest_id%&#FFD36A. Reward test vẫn dùng durable claim.'
+  admin-create-usage: '%prefix%&#FFD36AUsage: &e/quest admin create <id> <cycle> <easy|medium|hard> <type> <target> <required> [material]'
+  admin-created: '%prefix%&#75FF75Created quest &f%quest_id%&#75FF75.'
+  admin-create-failed: '%prefix%&#FF6B6BCould not create quest &f%quest_id%&#FF6B6B: %result%.'
+  admin-delete-usage: '%prefix%&#FFD36AUsage: &e/quest admin delete <id>'
+  admin-deleted: '%prefix%&#75FF75Deleted quest &f%quest_id%&#75FF75.'
+  admin-progress-usage: '%prefix%&#FFD36AUsage: &e/quest admin progress <player> <quest-id> <amount>'
+  admin-progressed: '%prefix%&#75FF75Added &f%amount% &#75FF75progress to &f%quest_id% &#75FF75for &f%player%&#75FF75.'
+  admin-progress-failed: '%prefix%&#FF6B6BCould not add progress; the player may not have accepted this quest.'
+  invalid-material: '%prefix%&#FF6B6BInvalid material.'
+  invalid-number: '%prefix%&#FF6B6BInvalid number.'
+  invalid-type: '%prefix%&#FF6B6BInvalid objective type, difficulty or value.'
+  validation-ok: '%prefix%&#75FF75No quest configuration issues detected.'
+  validation-header: '%prefix%&#FFD36ADetected &f%count% &#FFD36Aconfiguration issues:'
+  editor-prompt: '%prefix%&#7DE2FFEnter a new value for &f%field% &#7DE2FFin chat. Type &fcancel &#7DE2FFto abort.'
+  editor-cancelled: '%prefix%&#FFD36AEditor input cancelled.'
+  editor-updated: '%prefix%&#75FF75Updated quest &f%quest_id%&#75FF75.'
+  editor-update-failed: '%prefix%&#FF6B6BCould not update quest &f%quest_id%&#FF6B6B. Value may be invalid.'
+  editor-invalid-value: '%prefix%&#FF6B6BInvalid value: &f%value%'
+  editor-delete-cancelled: '%prefix%&#FFD36AQuest was not deleted because the confirmation text did not match.'
+  editor-valid: '%prefix%&#75FF75Quest &f%quest_id% &#75FF75is valid.'
+  editor-invalid: '%prefix%&#FF6B6BQuest &f%quest_id% &#FF6B6Bhas &f%errors% &#FF6B6Berrors.'
+  editor-test-reward: '%prefix%&#FFD36ARunning durable reward test for &f%quest_id%&#FFD36A.'
   types-header: '&#FFB84D&lObjective Types'
   types-line: '&8• &#7DE2FF%type% &8— &7%hint%'
   help:
@@ -103,6 +109,8 @@ messages:
     - '&e/quest claim <id> &8— &7Claim a completed quest reward'
     - '&e/quest reroll <id> &8— &7Replace a quest with another one'
     - '&e/quest submit <id> [amount] &8— &7Submit quest items'
+    - '&e/quest pin <id> / unpin &8— &7Pin a quest to the BossBar'
+    - '&e/quest milestones [cycle] &8— &7View cycle milestone rewards'
     - '&e/quest version &8— &7View version and platform information'
     - '&#FFB84D&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'
   help-admin:
@@ -116,6 +124,8 @@ messages:
     - '&e/quest claim <id> &8— &7Claim a completed quest reward'
     - '&e/quest reroll <id> &8— &7Replace a quest with another one'
     - '&e/quest submit <id> [amount] &8— &7Submit quest items'
+    - '&e/quest pin <id> / unpin &8— &7Pin a quest to the BossBar'
+    - '&e/quest milestones [cycle] &8— &7View cycle milestone rewards'
     - '&e/quest version &8— &7View version and platform information'
     - '&e/quest editor [id] &8— &7Open the in-game quest editor'
     - '&e/quest update &8— &7Check for a new plugin version'
@@ -146,153 +156,171 @@ messages:
     - '&#FFB84D&m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━'
 
 gui:
-  title: '&#151515KoraQuest &8• %cycle_name% &8• Trang %page%/%max_page%'
+  title: '&#151515KoraQuest &8• %cycle_name% &8• Page %page%/%max_page%'
   filler-name: ' '
-  cycle-selected: '&#75FF75Đang chọn'
+  cycle-selected: '&#75FF75Selected'
+  milestone-none: 'None'
+  milestone-all-done: '&#75FF75All milestones reached'
   time:
-    manual: 'Đến khi quản trị reset'
-    loading: 'Đang đồng bộ'
-    refreshing: 'Sắp làm mới'
-    unknown: 'Không xác định'
+    manual: 'Until admin reset'
+    loading: 'Syncing'
+    refreshing: 'Refreshing soon'
+    unknown: 'Unknown'
   difficulty:
     easy:
-      name: '&#75FF75Dễ'
+      name: '&#75FF75Easy'
     medium:
-      name: '&#FFD36ATrung bình'
+      name: '&#FFD36AMedium'
     hard:
-      name: '&#FF6B6BKhó'
+      name: '&#FF6B6BHard'
     unknown:
-      name: '&7Không xác định'
-  search-none: 'Không có'
+      name: '&7Unknown'
+  search-none: 'None'
   cycle:
     name: '%cycle_name%'
     lore:
-      - '&7Nhấn để chuyển cycle'
-      - '&7Thời gian còn lại: &f%cycle_reset_time%'
+      - '&7Click to switch cycle'
+      - '&7Time remaining: &f%cycle_reset_time%'
       - '%cycle_selected%'
   filter:
-    name: '&#7DE2FFBộ lọc: &f%filter%'
-    lore: ['&7Nhấn để đổi trạng thái hiển thị']
+    name: '&#7DE2FFFilter: &f%filter%'
+    lore: ['&7Click to cycle visibility filter']
   sort:
-    name: '&#DFA7FFSắp xếp: &f%sort%'
-    lore: ['&7Nhấn để đổi kiểu sắp xếp']
+    name: '&#DFA7FFSort: &f%sort%'
+    lore: ['&7Click to change sort order']
   search:
-    name: '&#FFD36ATìm kiếm'
-    lore: ['&7Từ khóa: &f%search%', '', '&e/quest search %cycle% <từ khóa>']
+    name: '&#FFD36ASearch'
+    lore: ['&7Keyword: &f%search%', '', '&e/quest search %cycle% <keyword>']
   claim-all:
-    name: '&#75FF75Nhận tất cả'
-    lore: ['&7Nhận mọi quest đã READY trong cycle này']
+    name: '&#75FF75Claim All'
+    lore: ['&7Claim every READY quest in this cycle']
   info:
-    name: '&#FFB84DThông tin cycle'
+    name: '&#FFB84DCycle Info'
     lore:
-      - '&7Tổng: &f%total%'
-      - '&7Hoàn thành: &f%completed%'
-      - '&7Còn lại: &f%remaining%'
-      - '&7Đang nhận: &f%active_count%'
-      - '&7Làm mới sau: &f%cycle_reset_time%'
+      - '&7Total: &f%total%'
+      - '&7Completed: &f%completed%'
+      - '&7Remaining: &f%remaining%'
+      - '&7Active: &f%active_count%'
+      - '&7Resets in: &f%cycle_reset_time%'
       - '&7Daily streak: &f%streak%'
       - '&7Season level: &f%season_level%'
-  previous-page: {name: '&#7DE2FFTrang trước', lore: ['&7Trang %page%/%max_page%']}
-  next-page: {name: '&#7DE2FFTrang sau', lore: ['&7Trang %page%/%max_page%']}
+      - '&7Next milestone: &f%next_milestone%'
+  previous-page: {name: '&#7DE2FFPrevious Page', lore: ['&7Page %page%/%max_page%']}
+  next-page: {name: '&#7DE2FFNext Page', lore: ['&7Page %page%/%max_page%']}
   status:
-    available: '&#75FF75Khả dụng'
-    active: '&#7DE2FFĐang làm'
-    ready: '&#FFD36ASẵn sàng nhận'
-    completed: '&#8A8A8AĐã hoàn thành'
+    available: '&#75FF75Available'
+    active: '&#7DE2FFActive'
+    ready: '&#FFD36AReady to claim'
+    completed: '&#8A8A8ACompleted'
   filters:
-    all: Tất cả
-    available: Khả dụng
-    active: Đang làm
-    ready: Sẵn sàng
-    completed: Hoàn thành
+    all: All
+    available: Available
+    active: Active
+    ready: Ready
+    completed: Completed
   sorts:
-    difficulty: Độ khó
-    progress: Tiến độ
-    name: Tên
+    difficulty: Difficulty
+    progress: Progress
+    name: Name
   quest:
     details:
       - ''
-      - '&7Loại nhiệm vụ: &f%cycle_name%'
-      - '&7Độ khó: %difficulty_name%'
-      - '&7Thời gian còn lại: &f%quest_reset_time%'
-      - '&7Tiến độ: &f%progress%&7/&f%required% &8(&f%percent%%%&8)'
+      - '&7Cycle: &f%cycle_name%'
+      - '&7Difficulty: %difficulty_name%'
+      - '&7Time remaining: &f%quest_reset_time%'
+      - '&7Progress: &f%progress%&7/&f%required% &8(&f%percent%%%&8)'
       - '%progress_bar%'
-      - '&7Trạng thái: %status%'
+      - '&7Status: %status%'
     actions:
-      available: ['', '&#75FF75Chuột trái: Nhận quest', '&#DFA7FFChuột giữa/Q: Reroll']
-      active: ['', '&#FFD36AChuột phải: Hủy có xác nhận', '&#DFA7FFChuột giữa/Q: Reroll', '&eShift + trái: Nộp item (ITEM_SUBMIT)']
-      ready: ['', '&#75FF75Chuột trái: Nhận thưởng']
-      completed: ['', '&#8A8A8AĐã hoàn thành trong cycle này']
+      available: ['', '&#75FF75Left Click: Accept quest', '&#DFA7FFMiddle Click/Q: Reroll']
+      active: ['', '&#FFD36ARight Click: Cancel quest', '&#7DE2FFShift + Right Click: Pin to BossBar', '&#DFA7FFMiddle Click/Q: Reroll', '&eShift + Left Click: Submit items (ITEM_SUBMIT)']
+      ready: ['', '&#75FF75Left Click: Claim rewards']
+      completed: ['', '&#8A8A8ACompleted in this cycle']
   confirm:
-    title: '&#151515Xác nhận hủy nhiệm vụ'
-    yes: {name: '&#75FF75Xác nhận hủy', lore: ['&7Hủy quest &f%quest_name%']}
-    no: {name: '&#FF6B6BQuay lại', lore: ['&7Không thay đổi tiến độ']}
+    title: '&#151515Confirm Quest Cancellation'
+    yes: {name: '&#75FF75Confirm Cancel', lore: ['&7Cancel quest &f%quest_name%']}
+    no: {name: '&#FF6B6BGo Back', lore: ['&7Keep your current progress']}
 
 bedrock:
+  labels:
+    cycle: Cycle
+    difficulty: Difficulty
+    time: Time remaining
+    progress: Progress
   cycles:
-    title: KoraQuest - Chọn cycle
-    content: Chọn nhóm nhiệm vụ bạn muốn xem.
+    title: KoraQuest - Select Cycle
+    content: Choose a quest cycle to view.
   list:
-    content: 'Trang %page%/%max_page% | Reset: %reset_time%'
+    content: 'Page %page%/%max_page% | Reset: %reset_time%'
   buttons:
-    previous: Trang trước
-    next: Trang sau
-    filter: 'Đổi bộ lọc: %filter%'
-    claim-all: Nhận tất cả
-    cycles: Chọn cycle khác
-    accept: Nhận nhiệm vụ
-    claim: Nhận phần thưởng
-    cancel: Hủy nhiệm vụ
-    reroll: Reroll nhiệm vụ
-    completed: Đã hoàn thành
-    back: Quay lại
+    previous: Previous Page
+    next: Next Page
+    filter: 'Filter: %filter%'
+    claim-all: Claim All
+    cycles: Switch Cycle
+    accept: Accept Quest
+    claim: Claim Rewards
+    submit: Submit Items
+    pin: Pin to BossBar
+    unpin: Unpin BossBar
+    cancel: Cancel Quest
+    reroll: Reroll Quest
+    completed: Completed
+    back: Back
+
+tracker:
+  bossbar: '&#7DE2FF%quest_name% &8» %progress_bar% &f%progress%&7/&f%required% &8(&f%percent%%%&8)'
+  bossbar-ready: '&#FFD36A★ %quest_name% &8» &#75FF75Ready to claim! &7(/quest)'
 
 editor:
-  list-title: '&#151515KoraQuest Editor &8• Danh sách quest'
+  list-title: '&#151515KoraQuest Editor &8• Quest List'
   edit-title: '&#151515Editor &8• %quest_id%'
   field-name: '&#7DE2FF%field%'
-  field-lore: ['&7Giá trị hiện tại:', '&f%value%', '', '&#75FF75Nhấn để chỉnh sửa']
+  field-lore: ['&7Current value:', '&f%value%', '', '&#75FF75Click to edit']
   fields:
-    create: Tạo quest
+    create: Create Quest
     cycle: Cycle
     material: Icon/Material
-    title: Tiêu đề
-    lore: Mô tả
-    type: Objective type
+    item_model: Item Model (RSP)
+    tooltip_style: Tooltip Style (RSP)
+    auto_accept: Auto-Accept
+    title: Title
+    lore: Lore
+    type: Objective Type
     target: Target
-    required: Số lượng yêu cầu
+    required: Required Amount
     filters: Filters
     requirements: Requirements
-    rewards: Reward commands
+    rewards: Reward Commands
     permission: Permission
     cooldown: Cooldown
     effects: Sound | Particle
     season_xp: Season XP
-    difficulty: Độ khó
-    rerollable: Cho phép reroll
-    clone: Clone quest
+    difficulty: Difficulty
+    rerollable: Rerollable
+    clone: Clone Quest
     preview: Preview
     validate: Validate
-    test_reward: Test reward
-    delete: Xóa quest
-    back: Quay lại
-  previous: {name: '&#7DE2FFTrang trước', lore: ['&7Chuyển về trang trước']}
-  next: {name: '&#7DE2FFTrang sau', lore: ['&7Chuyển sang trang sau']}
-  create: {name: '&#75FF75Tạo quest mới', lore: ['&7Nhập ID mới trong chat']}
-  validate-all: {name: '&#FFD36AValidate tất cả', lore: ['&7Lỗi hiện tại: &f%errors%']}
+    test_reward: Test Reward
+    delete: Delete Quest
+    back: Back
+  previous: {name: '&#7DE2FFPrevious Page', lore: ['&7Go to previous page']}
+  next: {name: '&#7DE2FFNext Page', lore: ['&7Go to next page']}
+  create: {name: '&#75FF75Create New Quest', lore: ['&7Enter a new quest ID in chat']}
+  validate-all: {name: '&#FFD36AValidate All', lore: ['&7Current issues: &f%errors%']}
 
 objective-target-hints:
-  KILL: EntityType, Citizens/Mythic ID hoặc ANY
-  BREAK: Material hoặc ANY
-  PLACE: Material hoặc ANY
-  CRAFT: Material/custom item ID hoặc ANY
-  FISH: Material/EntityType hoặc ANY
-  ENCHANT: Material/custom item ID hoặc ANY
-  BREED: EntityType hoặc ANY
-  TAME: EntityType hoặc ANY
-  CONSUME: Material/custom item ID hoặc ANY
-  SMELT: Material hoặc ANY
-  SHEAR: EntityType hoặc ANY
+  KILL: EntityType, Citizens/Mythic ID or ANY
+  BREAK: Material or ANY
+  PLACE: Material or ANY
+  CRAFT: Material/custom item ID or ANY
+  FISH: Material/EntityType or ANY
+  ENCHANT: Material/custom item ID or ANY
+  BREED: EntityType or ANY
+  TAME: EntityType or ANY
+  CONSUME: Material/custom item ID or ANY
+  SMELT: Material or ANY
+  SHEAR: EntityType or ANY
   PLAYTIME: ANY
   WALK: ANY
   SPRINT: ANY
@@ -301,181 +329,38 @@ objective-target-hints:
   GLIDE: ANY
   JUMP: ANY
   CHAT: ANY
-  COMMAND: Tên command hoặc ANY
+  COMMAND: Command name or ANY
   LOGIN: ANY
   VOTE: ANY
-  ITEM_PICKUP: Material/custom item ID hoặc ANY
-  ITEM_DROP: Material/custom item ID hoặc ANY
-  ITEM_SUBMIT: Material/custom item ID hoặc ANY
-  INTERACT_BLOCK: Material hoặc ANY
-  INTERACT_ENTITY: Entity/Citizens ID hoặc ANY
-  DAMAGE_DEALT: EntityType hoặc ANY
-  DAMAGE_TAKEN: EntityType/cause hoặc ANY
-  HEAL: RegainReason hoặc ANY
+  ITEM_PICKUP: Material/custom item ID or ANY
+  ITEM_DROP: Material/custom item ID or ANY
+  ITEM_SUBMIT: Material/custom item ID or ANY
+  INTERACT_BLOCK: Material or ANY
+  INTERACT_ENTITY: Entity/Citizens ID or ANY
+  DAMAGE_DEALT: EntityType or ANY
+  DAMAGE_TAKEN: EntityType/cause or ANY
+  HEAL: RegainReason or ANY
   DIE: ANY
   VISIT_LOCATION: world:x:y:z:radius
-  ENTER_WORLD: Tên world hoặc ANY
-  ENTER_REGION: WorldGuard region hoặc ANY
+  ENTER_WORLD: World name or ANY
+  ENTER_REGION: WorldGuard region or ANY
   EXP_GAIN: ANY
   LEVEL_GAIN: ANY
-  MONEY_EARN: VAULT, PLAYERPOINTS hoặc ANY
-  MONEY_SPEND: VAULT, PLAYERPOINTS hoặc ANY
-  POTION_BREW: Material hoặc ANY
-  BUCKET_FILL: Material hoặc ANY
-  TRADE_VILLAGER: Material/custom item ID hoặc ANY
-  REPAIR: Material/custom item ID hoặc ANY
-  ANVIL: Material/custom item ID hoặc ANY
-  SMITHING: Material/custom item ID hoặc ANY
-  STONECUT: Material/custom item ID hoặc ANY
-  LOOT_CHEST: Container type hoặc ANY
-  CUSTOM: Chuỗi do API provider gửi
+  MONEY_EARN: VAULT, PLAYERPOINTS, COINSENGINE or ANY
+  MONEY_SPEND: VAULT, PLAYERPOINTS, COINSENGINE or ANY
+  POTION_BREW: Material or ANY
+  BUCKET_FILL: Material or ANY
+  TRADE_VILLAGER: Material/custom item ID or ANY
+  REPAIR: Material/custom item ID or ANY
+  ANVIL: Material/custom item ID or ANY
+  SMITHING: Material/custom item ID or ANY
+  STONECUT: Material/custom item ID or ANY
+  LOOT_CHEST: Container type or ANY
+  CUSTOM: Custom string (API, MCMMO:*, JOBS:*, CRATE:*)
 
 validation-errors:
-  missing-quests-section: '&cquests.yml đang thiếu mục quests.'
-  missing-cycles-section: '&cconfig.yml đang thiếu mục cycles.'
-  invalid-cycle: '&cCycle %cycle% không hợp lệ.'
-  invalid-quest-id: '&cQuest %quest_id% có ID không hợp lệ.'
-  invalid-quest: '&cQuest %quest_id% có dữ liệu không hợp lệ. Xem console.'
-=======
-  no-permission: '%prefix%&#FF5C5CYou do not have permission to use this command.'
-  player-only: '%prefix%&#FF5C5CThis command can only be used in-game.'
-  unknown-command: '%prefix%&#FF5C5CUnknown command. Use &e/quest help&#FF5C5C.'
-  loading: '%prefix%&#FFD36AQuest data is still loading. Please try again.'
-  reloaded: '%prefix%&#75FF75Configuration, language and quests reloaded.'
-  forced-reset: '%prefix%&#75FF75The daily quest list has been regenerated.'
-  daily-reset: '%prefix%&#FFD36AToday''s quest list has been refreshed! Use &e/quest&#FFD36A to view it.'
-  quest-not-found: '%prefix%&#FF5C5CQuest &e%quest_id% &#FF5C5Cwas not found.'
-  quest-not-daily: '%prefix%&#FF5C5CThis quest is not in today''s pool.'
-  quest-already-active: '%prefix%&#FFD36AYou have already accepted this quest.'
-  quest-already-completed: '%prefix%&#FF5C5CYou already completed this quest in the current cycle.'
-  quest-active-limit: '%prefix%&#FF5C5CYou can only have &e%limit% &#FF5C5Cactive quests.'
-  quest-accepted: '%prefix%&#75FF75Accepted quest &#FFFFFF%quest_name%&#75FF75.'
-  quest-cancelled: '%prefix%&#FFD36ACancelled quest &#FFFFFF%quest_name%&#FFD36A.'
-  quest-not-active: '%prefix%&#FF5C5CYou have not accepted this quest.'
-  quest-not-ready: '%prefix%&#FFD36AQuest progress: &f%progress%&7/&f%required%&#FFD36A.'
-  quest-progress: '%prefix%&#72D6FF%quest_name% &8» &f%progress%&7/&f%required%'
-  quest-ready: '%prefix%&#75FF75Quest &#FFFFFF%quest_name% &#75FF75is complete! Open &e/quest &#75FF75to claim it.'
-  quest-completed: '%prefix%&#75FF75Completed &#FFFFFF%quest_name%&#75FF75! The rewards have been delivered.'
-  reward-command-failed: '%prefix%&#FF5C5CA custom reward command could not be executed. Contact an administrator.'
-  active-empty: '%prefix%&#FFD36AYou have no active quests.'
-  active-header: '&#FFB84D&lᴋᴏʀᴀǫᴜᴇꜱᴛ &8- &#FFFFFFᴀᴄᴛɪᴠᴇ ǫᴜᴇꜱᴛꜱ'
-  active-line: '&#8A8A8A- &#FFFFFF%quest_name% &8(&f%progress%&7/&f%required%&8)'
-  admin-create-usage: '%prefix%&#FFD36AUsage: &e/quest admin create <id> <easy|medium|hard> <type> <target> <required> [material]'
-  admin-created: '%prefix%&#75FF75Created quest &f%quest_id%&#75FF75. Edit title, lore and rewards in quests.yml.'
-  admin-create-exists: '%prefix%&#FF5C5CThat quest ID already exists.'
-  admin-create-invalid-id: '%prefix%&#FF5C5CIDs may only contain a-z, 0-9, underscores and hyphens.'
-  admin-delete-usage: '%prefix%&#FFD36AUsage: &e/quest admin delete <id>'
-  admin-deleted: '%prefix%&#75FF75Deleted quest &f%quest_id%&#75FF75.'
-  admin-progress-usage: '%prefix%&#FFD36AUsage: &e/quest admin progress <player> <quest-id> [amount]'
-  admin-progressed: '%prefix%&#75FF75Added &f%amount% &#75FF75progress to &f%player%&#75FF75.'
-  player-not-found: '%prefix%&#FF5C5CThat player is not online.'
-  invalid-number: '%prefix%&#FF5C5CInvalid number.'
-  invalid-type: '%prefix%&#FF5C5CInvalid quest type. Use &e/quest admin types&#FF5C5C.'
-  invalid-target: '%prefix%&#FF5C5CInvalid target for the selected quest type.'
-  validation-ok: '%prefix%&#75FF75No quest configuration problems were found.'
-  validation-header: '%prefix%&#FFD36AFound %amount% quest configuration problems:'
-  validation-line: '&#8A8A8A- &f%error%'
-  types-header: '&#FFB84D&lᴋᴏʀᴀǫᴜᴇꜱᴛ &8- &#FFFFFFᴛʏᴘᴇꜱ'
-  types-line: '&#8A8A8A- &f%type% &7| target: %target_hint%'
-  update-available: '%prefix%&#FFD36AA new version is available: &f%latest% &#8A8A8A(current: %current%)&#FFD36A.'
-  update-current: '%prefix%&#75FF75You are using the latest version &f%current%&#75FF75.'
-  update-not-configured: '%prefix%&#FFD36AThe update checker has no Spigot resource ID.'
-  version-line: '%prefix%&#FFFFFFVersion: &e%current% &8| &#FFFFFFPlatform: &e%platform%'
-  help:
-  - '&#FFB84D&lᴋᴏʀᴀǫᴜᴇꜱᴛ &8- &#FFFFFFᴄᴏᴍᴍᴀɴᴅꜱ'
-  - '&#8A8A8A/quest &7- Open the quest menu'
-  - '&#8A8A8A/quest active &7- View active quests'
-  - '&#8A8A8A/quest accept <id> &7- Accept a quest'
-  - '&#8A8A8A/quest cancel <id> &7- Cancel a quest'
-  - '&#8A8A8A/quest complete <id> &7- Claim a completed quest'
-  - '&#8A8A8A/quest version &7- View version information'
-  - '&#8A8A8A/quest admin ... &7- Administration tools'
-  - '&#8A8A8A/quest update &7- Check for updates'
-  admin-help:
-  - '&#FFB84D&lᴋᴏʀᴀǫᴜᴇꜱᴛ &8- &#FFFFFFᴀᴅᴍɪɴ'
-  - '&#8A8A8A/quest admin reload &7- Reload configuration'
-  - '&#8A8A8A/quest admin reset &7- Regenerate daily quests'
-  - '&#8A8A8A/quest admin create ... &7- Create a quest template'
-  - '&#8A8A8A/quest admin delete <id> &7- Delete a quest'
-  - '&#8A8A8A/quest admin progress <player> <id> [amount] &7- Hook CUSTOM quests'
-  - '&#8A8A8A/quest admin validate &7- Validate quest configuration'
-  - '&#8A8A8A/quest admin types &7- List quest types'
-  reload-failed: '%prefix%&#FF5C5CThe plugin could not be reloaded. Check the console.'
-  quest-action-usage: '%prefix%&#FFD36AUsage: &e/quest %action% <quest-id>'
-  invalid-material: '%prefix%&#FF5C5CInvalid material.'
-  admin-progress-no-change: '%prefix%&#FF5C5CProgress was not changed. The player must have an active quest and the quest ID must be valid.'
-  update-disabled: '%prefix%&#FFD36AThe update checker is disabled in config.yml.'
-  update-checking: '%prefix%&#FFD36AChecking for a new version...'
-  update-check-failed: '%prefix%&#FF5C5CThe update check could not be completed right now.'
-gui:
-  title: '&#FFB84D&lᴋᴏʀᴀ ǫᴜᴇꜱᴛ'
-  filler-name: '&r'
-  info:
-    name: '&#FFD36Aᴛᴏᴅᴀʏ''ꜱ ǫᴜᴇꜱᴛꜱ'
-    lore:
-    - '&#8A8A8AReset in: &f%reset_time%'
-    - '&#8A8A8ATotal quests: &f%daily_total%'
-    - ''
-    - '&#75FF75Easy: &f%easy_count% &8(&f%easy_chance%%%&8)'
-    - '&#FFD36AMedium: &f%medium_count% &8(&f%medium_chance%%%&8)'
-    - '&#FF5C5CHard: &f%hard_count% &8(&f%hard_chance%%%&8)'
-  active:
-    name: '&#72D6FFᴀᴄᴛɪᴠᴇ ǫᴜᴇꜱᴛꜱ'
-    lore:
-    - '&#8A8A8AUse /quest active for a text list.'
-    - '&#8A8A8ALeft click: accept or claim.'
-    - '&#8A8A8ARight click: cancel an active quest.'
-  difficulty:
-    easy:
-      name: '&#75FF75ᴇᴀꜱʏ'
-      lore:
-      - '&#8A8A8AToday: &f%daily_count%'
-      - '&#8A8A8ARandom weight: &f%daily_weight%%%'
-    medium:
-      name: '&#FFD36Aᴍᴇᴅɪᴜᴍ'
-      lore:
-      - '&#8A8A8AToday: &f%daily_count%'
-      - '&#8A8A8ARandom weight: &f%daily_weight%%%'
-    hard:
-      name: '&#FF5C5Cʜᴀʀᴅ'
-      lore:
-      - '&#8A8A8AToday: &f%daily_count%'
-      - '&#8A8A8ARandom weight: &f%daily_weight%%%'
-  quest:
-    details:
-    - ''
-    - '&#8A8A8AQuest: &f%quest_name%'
-    - '&#8A8A8AProgress: &f%progress%&7/&f%required%'
-    - '&#8A8A8ADifficulty: %difficulty_name%'
-    state:
-      completed:
-      - ''
-      - '&#FF5C5CCompleted during the current cycle.'
-      ready:
-      - ''
-      - '&#75FF75Left click to claim rewards.'
-      active:
-      - ''
-      - '&#72D6FFThis quest is active.'
-      - '&#FFD36ARight click to cancel.'
-      available:
-      - ''
-      - '&#75FF75Left click to accept.'
-objective-target-hints:
-  KILL: EntityType or ANY
-  BREAK: Material or ANY
-  PLACE: Material or ANY
-  CRAFT: Material or ANY
-  FISH: Material/EntityType or ANY
-  ENCHANT: Material or ANY
-  BREED: EntityType or ANY
-  TAME: EntityType or ANY
-  CONSUME: Material or ANY
-  SMELT: Material or ANY
-  SHEAR: EntityType or ANY
-  CUSTOM: Any string
-validation-errors:
-  missing-quests-section: quests.yml is missing the quests section.
-  invalid-quest-id: Quest %quest_id% has an invalid ID.
-  invalid-quest: Quest %quest_id% contains invalid data. Check the console for details.
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
+  missing-quests-section: '&cquests.yml is missing the quests section.'
+  missing-cycles-section: '&cconfig.yml is missing the cycles section.'
+  invalid-cycle: '&cCycle %cycle% is invalid.'
+  invalid-quest-id: '&cQuest %quest_id% has an invalid ID.'
+  invalid-quest: '&cQuest %quest_id% has invalid data. Check the console.'

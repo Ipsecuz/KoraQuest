@@ -1,0 +1,50 @@
+# KoraQuest 1.2.0 - Official CraftEngine Image Definitions
+images:
+  koraquest:kq_badge_easy:
+    file: "koraquest:font/badges/badge_easy.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_medium:
+    file: "koraquest:font/badges/badge_medium.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_hard:
+    file: "koraquest:font/badges/badge_hard.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_daily:
+    file: "koraquest:font/badges/badge_daily.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_weekly:
+    file: "koraquest:font/badges/badge_weekly.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_monthly:
+    file: "koraquest:font/badges/badge_monthly.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_seasonal:
+    file: "koraquest:font/badges/badge_seasonal.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_ready:
+    file: "koraquest:font/badges/badge_ready.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_done:
+    file: "koraquest:font/badges/badge_done.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_badge_pin:
+    file: "koraquest:font/badges/badge_pin.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_icon_streak:
+    file: "koraquest:font/badges/icon_streak.png"
+    height: 9
+    ascent: 8
+  koraquest:kq_icon_season:
+    file: "koraquest:font/badges/icon_season.png"
+    height: 9
+    ascent: 8

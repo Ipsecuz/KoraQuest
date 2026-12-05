@@ -1,6 +1,5 @@
 package dev.ipseucz.koraquest.listener;
 
-<<<<<<< HEAD
 import dev.ipseucz.koraquest.KoraQuestPlugin;
 import dev.ipseucz.koraquest.QuestManager;
 import dev.ipseucz.koraquest.data.PlayerDataService;
@@ -8,6 +7,7 @@ import dev.ipseucz.koraquest.integration.IntegrationManager;
 import dev.ipseucz.koraquest.model.ObjectiveType;
 import dev.ipseucz.koraquest.model.QuestProgressContext;
 import dev.ipseucz.koraquest.security.AntiExploitService;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.BrewingStand;
@@ -16,14 +16,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-=======
-import dev.ipseucz.koraquest.QuestManager;
-import dev.ipseucz.koraquest.model.ObjectiveType;
-import org.bukkit.Material;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.Player;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -31,7 +23,6 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.entity.EntityBreedEvent;
-<<<<<<< HEAD
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -40,8 +31,10 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.BrewEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.FurnaceExtractEvent;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
@@ -64,6 +57,7 @@ import org.bukkit.event.player.PlayerShearEntityEvent;
 import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.BrewerInventory;
 import org.bukkit.inventory.CraftingInventory;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantInventory;
@@ -73,9 +67,8 @@ import org.bukkit.loot.Lootable;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.EnumMap;
-import java.util.HashSet;
-import java.util.Map;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -111,7 +104,9 @@ public final class QuestListener implements Listener {
                     if (antiExploit.canCount(player)) manager.increment(player, ObjectiveType.LOGIN, "ANY", 1);
                 }));
         lastGroundState.put(player.getUniqueId(), player.isOnGround());
-        lastRegions.put(player.getUniqueId(), integrations.worldGuardRegions(player.getLocation()));
+        if (manager.hasTrackableObjective(player, ObjectiveType.ENTER_REGION)) {
+            lastRegions.put(player.getUniqueId(), integrations.worldGuardRegions(player.getLocation()));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -124,70 +119,40 @@ public final class QuestListener implements Listener {
         brewingOwners.entrySet().removeIf(entry -> entry.getValue().equals(uuid));
         lootedContainers.removeIf(key -> key.startsWith(uuid + "|"));
         manager.cleanupPlayer(uuid);
-=======
-import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntityTameEvent;
-import org.bukkit.event.inventory.CraftItemEvent;
-import org.bukkit.event.inventory.FurnaceExtractEvent;
-import org.bukkit.event.player.PlayerFishEvent;
-import org.bukkit.event.player.PlayerItemConsumeEvent;
-import org.bukkit.event.player.PlayerShearEntityEvent;
-import org.bukkit.inventory.ItemStack;
-
-public final class QuestListener implements Listener {
-    private final QuestManager manager;
-
-    public QuestListener(QuestManager manager) {
-        this.manager = manager;
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-<<<<<<< HEAD
         if (killer == null || !antiExploit.allowKill(event)) return;
         String reason;
         try { reason = event.getEntity().getEntitySpawnReason().name(); }
         catch (Throwable ignored) { reason = "DEFAULT"; }
         manager.incrementAliases(killer, ObjectiveType.KILL, manager.integrations().entityTargets(event.getEntity()), 1,
                 context(killer, event.getEntity().getLocation().getBlockY(), reason, false));
-=======
-        if (killer != null) {
-            manager.increment(killer, ObjectiveType.KILL, event.getEntityType().name(), 1);
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
-<<<<<<< HEAD
         if (!antiExploit.allowBreak(event)) return;
         manager.increment(event.getPlayer(), ObjectiveType.BREAK, event.getBlock().getType().name(), 1,
                 context(event.getPlayer(), event.getBlock().getY(), "", false));
-=======
-        manager.increment(event.getPlayer(), ObjectiveType.BREAK, event.getBlock().getType().name(), 1);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-<<<<<<< HEAD
         antiExploit.recordPlacement(event);
         if (!antiExploit.canCount(event.getPlayer())) return;
         manager.increment(event.getPlayer(), ObjectiveType.PLACE, event.getBlockPlaced().getType().name(), 1,
                 context(event.getPlayer(), event.getBlockPlaced().getY(), "", false));
-=======
-        manager.increment(event.getPlayer(), ObjectiveType.PLACE, event.getBlockPlaced().getType().name(), 1);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onCraft(CraftItemEvent event) {
-<<<<<<< HEAD
         if (!(event.getWhoClicked() instanceof Player player) || !antiExploit.canCount(player)) return;
         ItemStack result = event.getRecipe().getResult();
         if (result == null || result.getType().isAir()) return;
+        if (!canTakeResultClick(event, player, result)) return;
         int operations = event.isShiftClick() ? calculateShiftCrafts(event.getInventory(), player, result) : 1;
         int crafted = safeMultiply(Math.max(1, result.getAmount()), operations);
         if (crafted > 0) manager.incrementAliases(player, ObjectiveType.CRAFT, manager.integrations().itemTargets(result), crafted);
@@ -202,112 +167,102 @@ public final class QuestListener implements Listener {
             operationsByIngredients = Math.min(operationsByIngredients, stack.getAmount());
         }
         if (!found || operationsByIngredients <= 0 || operationsByIngredients == Integer.MAX_VALUE) return 0;
-        long capacity = 0L;
-        int maxStack = Math.max(1, result.getMaxStackSize());
-        for (ItemStack stack : player.getInventory().getStorageContents()) {
-            if (stack == null || stack.getType().isAir()) capacity += maxStack;
-            else if (stack.isSimilar(result)) capacity += Math.max(0, maxStack - stack.getAmount());
-        }
+        long capacity = inventoryCapacityFor(player, result);
         int operationsByCapacity = (int) Math.min(Integer.MAX_VALUE, capacity / Math.max(1, result.getAmount()));
         return Math.max(0, Math.min(operationsByIngredients, operationsByCapacity));
     }
 
+    private long inventoryCapacityFor(Player player, ItemStack item) {
+        long capacity = 0L;
+        int maxStack = Math.max(1, item.getMaxStackSize());
+        for (ItemStack stack : player.getInventory().getStorageContents()) {
+            if (stack == null || stack.getType().isAir()) capacity += maxStack;
+            else if (stack.isSimilar(item)) capacity += Math.max(0, maxStack - stack.getAmount());
+        }
+        return capacity;
+    }
+
+    private boolean canTakeResultClick(InventoryClickEvent event, Player player, ItemStack result) {
+        InventoryAction action = event.getAction();
+        ClickType click = event.getClick();
+        if (action == InventoryAction.NOTHING
+                || action == InventoryAction.PLACE_ALL
+                || action == InventoryAction.PLACE_ONE
+                || action == InventoryAction.PLACE_SOME
+                || action == InventoryAction.SWAP_WITH_CURSOR
+                || click == ClickType.MIDDLE
+                || click == ClickType.CREATIVE
+                || click == ClickType.DOUBLE_CLICK
+                || click == ClickType.UNKNOWN) {
+            return false;
+        }
+        if (click == ClickType.NUMBER_KEY) {
+            int hotbar = event.getHotbarButton();
+            if (hotbar < 0 || hotbar > 8) return false;
+            ItemStack hotbarItem = player.getInventory().getItem(hotbar);
+            return hotbarItem == null || hotbarItem.getType().isAir();
+        }
+        if (click == ClickType.SWAP_OFFHAND) {
+            ItemStack offhand = player.getInventory().getItemInOffHand();
+            return offhand.getType().isAir();
+        }
+        if (event.isShiftClick()) {
+            return inventoryCapacityFor(player, result) >= Math.max(1, result.getAmount());
+        }
+        if (click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
+            return true;
+        }
+        ItemStack cursor = event.getCursor();
+        if (cursor == null || cursor.getType().isAir()) return true;
+        return cursor.isSimilar(result) && cursor.getAmount() + result.getAmount() <= result.getMaxStackSize();
+    }
+
     private int safeMultiply(int first, int second) {
         return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, (long) first * second));
-=======
-        if (!(event.getWhoClicked() instanceof Player player)) {
-            return;
-        }
-        ItemStack result = event.getRecipe().getResult();
-        if (result.getType() == Material.AIR) {
-            return;
-        }
-        manager.increment(player, ObjectiveType.CRAFT, result.getType().name(), Math.max(1, result.getAmount()));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {
-<<<<<<< HEAD
         if (!antiExploit.allowFish(event)) return;
         Entity caught = event.getCaught();
         java.util.Collection<String> targets = caught instanceof Item item ? manager.integrations().itemTargets(item.getItemStack())
                 : caught == null ? java.util.List.of("ANY") : manager.integrations().entityTargets(caught);
         manager.incrementAliases(event.getPlayer(), ObjectiveType.FISH, targets, 1);
-=======
-        if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH
-                && event.getState() != PlayerFishEvent.State.CAUGHT_ENTITY) {
-            return;
-        }
-        Entity caught = event.getCaught();
-        String target = "ANY";
-        if (caught instanceof Item item) {
-            target = item.getItemStack().getType().name();
-        } else if (caught != null) {
-            target = caught.getType().name();
-        }
-        manager.increment(event.getPlayer(), ObjectiveType.FISH, target, 1);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEnchant(EnchantItemEvent event) {
-<<<<<<< HEAD
         if (antiExploit.canCount(event.getEnchanter())) manager.incrementAliases(event.getEnchanter(), ObjectiveType.ENCHANT, manager.integrations().itemTargets(event.getItem()), 1);
-=======
-        manager.increment(event.getEnchanter(), ObjectiveType.ENCHANT, event.getItem().getType().name(), 1);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreed(EntityBreedEvent event) {
-<<<<<<< HEAD
         if (event.getBreeder() instanceof Player player && antiExploit.canCount(player)) manager.incrementAliases(player, ObjectiveType.BREED, manager.integrations().entityTargets(event.getEntity()), 1);
-=======
-        if (event.getBreeder() instanceof Player player) {
-            manager.increment(player, ObjectiveType.BREED, event.getEntityType().name(), 1);
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTame(EntityTameEvent event) {
-<<<<<<< HEAD
         if (event.getOwner() instanceof Player player && antiExploit.canCount(player)) manager.incrementAliases(player, ObjectiveType.TAME, manager.integrations().entityTargets(event.getEntity()), 1);
-=======
-        if (event.getOwner() instanceof Player player) {
-            manager.increment(player, ObjectiveType.TAME, event.getEntityType().name(), 1);
-        }
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onConsume(PlayerItemConsumeEvent event) {
-<<<<<<< HEAD
         if (antiExploit.canCount(event.getPlayer())) manager.incrementAliases(event.getPlayer(), ObjectiveType.CONSUME, manager.integrations().itemTargets(event.getItem()), 1);
-=======
-        manager.increment(event.getPlayer(), ObjectiveType.CONSUME, event.getItem().getType().name(), 1);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSmelt(FurnaceExtractEvent event) {
-<<<<<<< HEAD
         if (antiExploit.canCount(event.getPlayer())) manager.increment(event.getPlayer(), ObjectiveType.SMELT, event.getItemType().name(), Math.max(1, event.getItemAmount()));
-=======
-        manager.increment(event.getPlayer(), ObjectiveType.SMELT, event.getItemType().name(), Math.max(1, event.getItemAmount()));
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onShear(PlayerShearEntityEvent event) {
-<<<<<<< HEAD
         if (antiExploit.canCount(event.getPlayer())) manager.incrementAliases(event.getPlayer(), ObjectiveType.SHEAR, manager.integrations().entityTargets(event.getEntity()), 1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
-        if (event.getEntity() instanceof Player player && antiExploit.canCount(player)) {
+        if (event.getEntity() instanceof Player player && antiExploit.allowPickup(event)) {
             ItemStack stack = event.getItem().getItemStack();
             manager.incrementAliases(player, ObjectiveType.ITEM_PICKUP, manager.integrations().itemTargets(stack), stack.getAmount());
         }
@@ -315,6 +270,7 @@ public final class QuestListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent event) {
+        antiExploit.markDroppedItem(event.getItemDrop());
         if (!antiExploit.canCount(event.getPlayer())) return;
         ItemStack stack = event.getItemDrop().getItemStack();
         manager.incrementAliases(event.getPlayer(), ObjectiveType.ITEM_DROP, manager.integrations().itemTargets(stack), stack.getAmount());
@@ -322,12 +278,14 @@ public final class QuestListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
         if (!antiExploit.canCount(event.getPlayer()) || event.getClickedBlock() == null) return;
         manager.increment(event.getPlayer(), ObjectiveType.INTERACT_BLOCK, event.getClickedBlock().getType().name(), 1);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInteractEntity(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) return;
         if (antiExploit.canCount(event.getPlayer())) manager.incrementAliases(event.getPlayer(), ObjectiveType.INTERACT_ENTITY, manager.integrations().entityTargets(event.getRightClicked()), 1);
     }
 
@@ -403,7 +361,11 @@ public final class QuestListener implements Listener {
     public void onWorldChange(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
         if (antiExploit.canCount(player)) manager.increment(player, ObjectiveType.ENTER_WORLD, player.getWorld().getName(), 1);
-        lastRegions.put(player.getUniqueId(), integrations.worldGuardRegions(player.getLocation()));
+        if (manager.hasTrackableObjective(player, ObjectiveType.ENTER_REGION)) {
+            lastRegions.put(player.getUniqueId(), integrations.worldGuardRegions(player.getLocation()));
+        } else {
+            lastRegions.remove(player.getUniqueId());
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -431,7 +393,57 @@ public final class QuestListener implements Listener {
         if (event.getRawSlot() != resultSlot) return;
         ItemStack result = event.getCurrentItem();
         if (result == null || result.getType().isAir()) return;
-        manager.incrementAliases(player, type, manager.integrations().itemTargets(result), Math.max(1, result.getAmount()));
+        if (!canTakeResultClick(event, player, result)) return;
+
+        // Verify Anvil XP cost before counting so players cannot spam-click an unaffordable anvil result.
+        if (inventory instanceof AnvilInventory anvil && player.getGameMode() != GameMode.CREATIVE) {
+            int cost = readAnvilRepairCost(event, anvil);
+            if (cost <= 0 || player.getLevel() < cost) return;
+        }
+
+        // Snapshot before-count so we only credit items actually delivered into inventory/cursor.
+        ItemStack resultCopy = result.clone();
+        int beforeTotal = countMatchingItems(player, resultCopy);
+        if (event.getClick() == ClickType.DROP || event.getClick() == ClickType.CONTROL_DROP) {
+            int amount = Math.max(1, resultCopy.getAmount());
+            manager.incrementAliases(player, type, manager.integrations().itemTargets(resultCopy), amount);
+            return;
+        }
+        plugin.scheduler().runEntity(player, () -> {
+            if (!player.isOnline()) return;
+            int afterTotal = countMatchingItems(player, resultCopy);
+            int gained = afterTotal - beforeTotal;
+            if (gained > 0) {
+                manager.incrementAliases(player, type, manager.integrations().itemTargets(resultCopy), gained);
+            }
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    private int readAnvilRepairCost(InventoryClickEvent event, AnvilInventory anvil) {
+        try {
+            Object view = event.getView();
+            Object cost = view.getClass().getMethod("getRepairCost").invoke(view);
+            if (cost instanceof Number number) return number.intValue();
+        } catch (Throwable ignored) {
+        }
+        try {
+            return anvil.getRepairCost();
+        } catch (Throwable ignored) {
+            return 1;
+        }
+    }
+
+    private int countMatchingItems(Player player, ItemStack template) {
+        int total = 0;
+        for (ItemStack stack : player.getInventory().getStorageContents()) {
+            if (stack != null && stack.isSimilar(template)) total += stack.getAmount();
+        }
+        ItemStack offhand = player.getInventory().getItemInOffHand();
+        if (offhand.isSimilar(template)) total += offhand.getAmount();
+        ItemStack cursor = player.getItemOnCursor();
+        if (cursor != null && cursor.isSimilar(template)) total += cursor.getAmount();
+        return total;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -474,21 +486,43 @@ public final class QuestListener implements Listener {
     public void onMove(PlayerMoveEvent event) {
         Location to = event.getTo();
         Location from = event.getFrom();
-        Player player = event.getPlayer();
-        if (to == null || from.getWorld() != to.getWorld() || !antiExploit.canCount(player)) return;
+        if (to == null || from.getWorld() != to.getWorld()) return;
         double dx = to.getX() - from.getX();
+        double dy = to.getY() - from.getY();
         double dz = to.getZ() - from.getZ();
-        double horizontal = Math.sqrt(dx * dx + dz * dz);
-        if (horizontal > 0.0D && horizontal < 20.0D) addMovement(player, movementType(player), horizontal);
-        boolean previousGround = lastGroundState.getOrDefault(player.getUniqueId(), player.isOnGround());
-        boolean currentGround = player.isOnGround();
-        if (previousGround && !currentGround && to.getY() > from.getY() && player.getVelocity().getY() > 0.0D) manager.increment(player, ObjectiveType.JUMP, "ANY", 1);
-        lastGroundState.put(player.getUniqueId(), currentGround);
-        if (from.getBlockX() != to.getBlockX() || from.getBlockY() != to.getBlockY() || from.getBlockZ() != to.getBlockZ()) {
+        if (dx == 0.0D && dy == 0.0D && dz == 0.0D) return;
+        Player player = event.getPlayer();
+        boolean blockChanged = from.getBlockX() != to.getBlockX() || from.getBlockY() != to.getBlockY() || from.getBlockZ() != to.getBlockZ();
+
+        ObjectiveType moveType = movementType(player);
+        boolean trackMove = manager.hasTrackableObjective(player, moveType);
+        boolean trackJump = manager.hasTrackableObjective(player, ObjectiveType.JUMP);
+        boolean trackRegion = blockChanged && manager.hasTrackableObjective(player, ObjectiveType.ENTER_REGION);
+        boolean trackVisit = blockChanged && manager.hasTrackableObjective(player, ObjectiveType.VISIT_LOCATION);
+        if (!trackMove && !trackJump && !trackRegion && !trackVisit) return;
+        if (!antiExploit.canCount(player)) return;
+
+        if (trackMove) {
+            double horizontal = Math.sqrt(dx * dx + dz * dz);
+            if (horizontal > 0.0D && horizontal < 20.0D) addMovement(player, moveType, horizontal);
+        }
+        if (trackJump) {
+            boolean previousGround = lastGroundState.getOrDefault(player.getUniqueId(), player.isOnGround());
+            boolean currentGround = player.isOnGround();
+            if (previousGround && !currentGround && to.getY() > from.getY() && player.getVelocity().getY() > 0.0D) {
+                manager.increment(player, ObjectiveType.JUMP, "ANY", 1);
+            }
+            lastGroundState.put(player.getUniqueId(), currentGround);
+        }
+        if (trackRegion) {
             Set<String> currentRegions = integrations.worldGuardRegions(to);
             Set<String> previous = lastRegions.getOrDefault(player.getUniqueId(), Set.of());
-            for (String region : currentRegions) if (!previous.contains(region)) manager.increment(player, ObjectiveType.ENTER_REGION, region, 1);
+            for (String region : currentRegions) {
+                if (!previous.contains(region)) manager.increment(player, ObjectiveType.ENTER_REGION, region, 1);
+            }
             lastRegions.put(player.getUniqueId(), currentRegions);
+        }
+        if (trackVisit) {
             manager.checkVisitLocations(player, to);
         }
     }
@@ -516,8 +550,5 @@ public final class QuestListener implements Listener {
 
     private String locationKey(Location location) {
         return location.getWorld().getUID() + ":" + location.getBlockX() + ":" + location.getBlockY() + ":" + location.getBlockZ();
-=======
-        manager.increment(event.getPlayer(), ObjectiveType.SHEAR, event.getEntity().getType().name(), 1);
->>>>>>> dd95e1cdbf70c284d2b8d6ce7b0dc22d4287233b
     }
 }

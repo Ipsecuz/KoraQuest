@@ -1,5 +1,7 @@
 package dev.ipseucz.koraquest.integration;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import dev.ipseucz.koraquest.KoraQuestPlugin;
 import dev.ipseucz.koraquest.QuestManager;
 import dev.ipseucz.koraquest.config.QuestConfig;
@@ -7,6 +9,7 @@ import dev.ipseucz.koraquest.model.ObjectiveType;
 import dev.ipseucz.koraquest.model.QuestFilters;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -14,10 +17,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Method;
 import java.util.Collection;
@@ -46,12 +50,13 @@ public final class IntegrationManager implements Listener {
         logDetectedIntegrations();
     }
 
-
     private void logDetectedIntegrations() {
-        String[] names = {"PlaceholderAPI", "Vault", "PlayerPoints", "CoinsEngine", "Citizens", "WorldGuard", "MythicMobs",
-                "SuperiorSkyblock2", "BentoBox", "PlotSquared", "Jobs", "mcMMO", "ItemsAdder", "Oraxen", "Nexo",
-                "MMOItems", "ExecutableItems", "ExcellentCrates", "VotingPlugin", "Votifier"};
-        java.util.List<String> enabled = java.util.Arrays.stream(names).filter(name -> Bukkit.getPluginManager().isPluginEnabled(name)).toList();
+        String[] names = {"PlaceholderAPI", "Vault", "PlayerPoints", "CoinsEngine", "Citizens", "FancyNpcs",
+                "WorldGuard", "MythicMobs", "SuperiorSkyblock2", "BentoBox", "PlotSquared", "Jobs", "mcMMO",
+                "ItemsAdder", "Oraxen", "Nexo", "CraftEngine", "MMOItems", "ExecutableItems",
+                "ExcellentCrates", "VotingPlugin", "Votifier"};
+        java.util.List<String> enabled = java.util.Arrays.stream(names)
+                .filter(name -> Bukkit.getPluginManager().isPluginEnabled(name)).toList();
         if (!enabled.isEmpty()) plugin.getLogger().info("Detected compatible plugins: " + String.join(", ", enabled));
     }
 
@@ -63,6 +68,9 @@ public final class IntegrationManager implements Listener {
                 "MCMMO", new String[]{"getSkill"}, new String[]{"getRawXpGained", "getXpGained"});
         registerProgressEvent(manager, "com.gamingmesh.jobs.api.JobsExpGainEvent",
                 "JOBS", new String[]{"getJob"}, new String[]{"getExp"});
+        // ExcellentCrates crate open hook -> CUSTOM CRATE:<crate_id> / CRATE:ANY
+        registerProgressEvent(manager, "su.nightexpress.excellentcrates.api.event.CrateOpenEvent",
+                "CRATE", new String[]{"getCrate"}, new String[]{});
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -110,6 +118,112 @@ public final class IntegrationManager implements Listener {
         }
     }
 
+    /**
+     * Resolves an ItemStack from a vanilla material name or custom-item spec:
+     * itemsadder:<id>, nexo:<id>, oraxen:<id>, craftengine:<id>, mmoitems:<type>:<id>, head:<base64>
+     */
+    public ItemStack resolveItemStack(String spec, Material fallback) {
+        Material safeFallback = fallback == null || fallback.isAir() ? Material.BOOK : fallback;
+        if (spec == null || spec.isBlank()) return new ItemStack(safeFallback);
+        String trimmed = spec.trim();
+        int colon = trimmed.indexOf(':');
+        if (colon > 0) {
+            String prefix = trimmed.substring(0, colon).toLowerCase(Locale.ROOT);
+            String value = trimmed.substring(colon + 1).trim();
+            ItemStack resolved = switch (prefix) {
+                case "itemsadder", "ia" -> resolveItemsAdderItem(value);
+                case "nexo" -> resolveNexoItem(value);
+                case "oraxen" -> resolveOraxenItem(value);
+                case "craftengine", "ce" -> resolveCraftEngineItem(value);
+                case "mmoitems", "mi" -> resolveMmoItem(value);
+                case "head", "base64" -> resolveSkullHead(value);
+                default -> null;
+            };
+            if (resolved != null && !resolved.getType().isAir()) {
+                return resolved;
+            }
+        }
+        Material matched = Material.matchMaterial(trimmed);
+        return new ItemStack(matched == null || matched.isAir() ? safeFallback : matched);
+    }
+
+    private ItemStack resolveItemsAdderItem(String id) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("ItemsAdder")) return null;
+        try {
+            Class<?> cls = Class.forName("dev.lone.itemsadder.api.CustomStack");
+            Object stack = cls.getMethod("getInstance", String.class).invoke(null, id);
+            if (stack == null) return null;
+            Object item = stack.getClass().getMethod("getItemStack").invoke(stack);
+            return item instanceof ItemStack result ? result.clone() : null;
+        } catch (Throwable ignored) { return null; }
+    }
+
+    private ItemStack resolveNexoItem(String id) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Nexo")) return null;
+        try {
+            Class<?> cls = Class.forName("com.nexomc.nexo.api.NexoItems");
+            Object builder = cls.getMethod("itemFromId", String.class).invoke(null, id);
+            if (builder == null) return null;
+            Object item = builder.getClass().getMethod("build").invoke(builder);
+            return item instanceof ItemStack result ? result : null;
+        } catch (Throwable ignored) { return null; }
+    }
+
+    private ItemStack resolveOraxenItem(String id) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Oraxen")) return null;
+        try {
+            Class<?> cls = Class.forName("io.th0rgal.oraxen.api.OraxenItems");
+            Object builder = cls.getMethod("getItemById", String.class).invoke(null, id);
+            if (builder == null) return null;
+            Object item = builder.getClass().getMethod("build").invoke(builder);
+            return item instanceof ItemStack result ? result : null;
+        } catch (Throwable ignored) { return null; }
+    }
+
+    private ItemStack resolveCraftEngineItem(String id) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("CraftEngine")) return null;
+        try {
+            Class<?> keyCls = Class.forName("net.momirealms.craftengine.core.util.Key");
+            Object key = keyCls.getMethod("of", String.class).invoke(null, id);
+            Class<?> apiCls = Class.forName("net.momirealms.craftengine.bukkit.api.CraftEngineItems");
+            Object customItem = apiCls.getMethod("byId", keyCls).invoke(null, key);
+            if (customItem == null) return null;
+            Object item = customItem.getClass().getMethod("buildItemStack").invoke(customItem);
+            return item instanceof ItemStack result ? result : null;
+        } catch (Throwable ignored) { return null; }
+    }
+
+    private ItemStack resolveMmoItem(String spec) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("MMOItems")) return null;
+        String[] parts = spec.split(":", 2);
+        if (parts.length < 2) return null;
+        try {
+            Class<?> mmo = Class.forName("net.Indyuce.mmoitems.MMOItems");
+            Object instance = mmo.getField("plugin").get(null);
+            Object types = instance.getClass().getMethod("getTypes").invoke(instance);
+            Object type = types.getClass().getMethod("get", String.class).invoke(types, parts[0].toUpperCase(Locale.ROOT));
+            if (type == null) return null;
+            Object item = instance.getClass().getMethod("getItem", type.getClass(), String.class).invoke(instance, type, parts[1]);
+            return item instanceof ItemStack result ? result : null;
+        } catch (Throwable ignored) { return null; }
+    }
+
+    private ItemStack resolveSkullHead(String base64) {
+        if (base64 == null || base64.isBlank()) return null;
+        try {
+            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+            if (head.getItemMeta() instanceof SkullMeta meta) {
+                PlayerProfile profile = Bukkit.createProfile(UUID.randomUUID(), "KoraQuestIcon");
+                profile.setProperty(new ProfileProperty("textures", base64));
+                meta.setPlayerProfile(profile);
+                head.setItemMeta(meta);
+                return head;
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     private Player resolveEventPlayer(Object event) {
         for (String methodName : new String[]{"getPlayer", "getOfflinePlayer"}) {
             try {
@@ -128,7 +242,7 @@ public final class IntegrationManager implements Listener {
             try {
                 Object value = event.getClass().getMethod(method).invoke(event);
                 if (value == null) continue;
-                Object named = invokeNoArg(value, "getName", "getKey", "name");
+                Object named = invokeNoArg(value, "getId", "getName", "getKey", "name");
                 String result = String.valueOf(named == null ? value : named).trim();
                 if (!result.isBlank()) return result.toUpperCase(Locale.ROOT).replace(' ', '_');
             } catch (ReflectiveOperationException ignored) { }
@@ -170,7 +284,6 @@ public final class IntegrationManager implements Listener {
         return null;
     }
 
-
     public Set<String> itemTargets(ItemStack item) {
         if (item == null) return Set.of("AIR");
         Set<String> targets = new java.util.LinkedHashSet<>();
@@ -181,11 +294,14 @@ public final class IntegrationManager implements Listener {
         if (oraxen != null) targets.add(oraxen);
         String nexo = staticItemId("com.nexomc.nexo.api.NexoItems", "idFromItem", item, null);
         if (nexo != null) targets.add(nexo);
+        String craftEngine = staticItemId("net.momirealms.craftengine.bukkit.api.CraftEngineItems", "getCustomItemId", item, "asString");
+        if (craftEngine != null) targets.add(craftEngine);
         String mmo = mmoItemId(item);
         if (mmo != null) targets.add(mmo);
         String executable = persistentId(item, "executableitems", "ei-id", "executableitem");
         if (executable != null) targets.add(executable);
-        return targets.stream().filter(value -> value != null && !value.isBlank()).map(value -> value.toUpperCase(Locale.ROOT)).collect(java.util.stream.Collectors.toUnmodifiableSet());
+        return targets.stream().filter(value -> value != null && !value.isBlank())
+                .map(value -> value.toUpperCase(Locale.ROOT)).collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     public Set<String> entityTargets(Entity entity) {
@@ -201,7 +317,6 @@ public final class IntegrationManager implements Listener {
                 String mythicId = String.valueOf(value.value()).trim();
                 if (mythicId.isEmpty()) continue;
                 targets.add(mythicId);
-                // A stable namespaced alias lets quest configs clearly distinguish MythicMobs IDs.
                 targets.add("MYTHIC_" + mythicId);
             }
         }
@@ -257,13 +372,15 @@ public final class IntegrationManager implements Listener {
 
     public boolean locationAllowed(Player player, Location location, QuestFilters filters) {
         if (player == null || location == null) return false;
-        Set<String> regions = worldGuardRegions(location);
         boolean usesRegions = !config.blockedRegions().isEmpty() || !config.allowedRegions().isEmpty()
                 || filters != null && !filters.regions().isEmpty();
-        if (usesRegions && Bukkit.getPluginManager().isPluginEnabled("WorldGuard") && worldGuardLookupFailed) return false;
-        if (!config.blockedRegions().isEmpty() && regions.stream().map(String::toLowerCase).anyMatch(config.blockedRegions()::contains)) return false;
-        if (!config.allowedRegions().isEmpty() && regions.stream().map(String::toLowerCase).noneMatch(config.allowedRegions()::contains)) return false;
-        if (filters != null && !filters.regions().isEmpty() && regions.stream().noneMatch(filters.regions()::contains)) return false;
+        if (usesRegions) {
+            Set<String> regions = worldGuardRegions(location);
+            if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard") && worldGuardLookupFailed) return false;
+            if (!config.blockedRegions().isEmpty() && regions.stream().map(String::toLowerCase).anyMatch(config.blockedRegions()::contains)) return false;
+            if (!config.allowedRegions().isEmpty() && regions.stream().map(String::toLowerCase).noneMatch(config.allowedRegions()::contains)) return false;
+            if (filters != null && !filters.regions().isEmpty() && regions.stream().noneMatch(filters.regions()::contains)) return false;
+        }
         if ((config.requireOwnIslandGlobally() || filters != null && filters.requireOwnIsland()) && !isOwnIsland(player, location)) return false;
         return !(config.requireOwnPlotGlobally() || filters != null && filters.requireOwnPlot()) || isOwnPlot(player, location);
     }
@@ -398,12 +515,14 @@ public final class IntegrationManager implements Listener {
     }
 
     public void tickEconomyObjectives(QuestManager manager) {
+        String coinsCurrency = config.coinsEngineCurrency();
         for (Player player : Bukkit.getOnlinePlayers()) {
             plugin.scheduler().runEntity(player, () -> {
                 if (!player.isOnline()) return;
                 double money = vaultBalance(player);
                 int points = playerPointsBalance(player);
-                EconomySnapshot old = economySnapshots.put(player.getUniqueId(), new EconomySnapshot(money, points));
+                double coins = coinsCurrency.isBlank() ? 0D : coinsEngineBalance(player, coinsCurrency);
+                EconomySnapshot old = economySnapshots.put(player.getUniqueId(), new EconomySnapshot(money, points, coins));
                 if (old == null) return;
                 double moneyDelta = money - old.money();
                 if (moneyDelta > 0.009D) manager.increment(player, ObjectiveType.MONEY_EARN, "VAULT", Math.max(1, (int) Math.floor(moneyDelta)));
@@ -411,6 +530,16 @@ public final class IntegrationManager implements Listener {
                 int pointDelta = points - old.points();
                 if (pointDelta > 0) manager.increment(player, ObjectiveType.MONEY_EARN, "PLAYERPOINTS", pointDelta);
                 else if (pointDelta < 0) manager.increment(player, ObjectiveType.MONEY_SPEND, "PLAYERPOINTS", -pointDelta);
+                double coinDelta = coins - old.coins();
+                if (coinDelta > 0.009D) {
+                    manager.incrementAliases(player, ObjectiveType.MONEY_EARN,
+                            java.util.List.of("COINSENGINE", "COINSENGINE:" + coinsCurrency.toUpperCase(Locale.ROOT)),
+                            Math.max(1, (int) Math.floor(coinDelta)));
+                } else if (coinDelta < -0.009D) {
+                    manager.incrementAliases(player, ObjectiveType.MONEY_SPEND,
+                            java.util.List.of("COINSENGINE", "COINSENGINE:" + coinsCurrency.toUpperCase(Locale.ROOT)),
+                            Math.max(1, (int) Math.floor(-coinDelta)));
+                }
             });
         }
         economySnapshots.keySet().removeIf(uuid -> Bukkit.getPlayer(uuid) == null);
@@ -420,6 +549,7 @@ public final class IntegrationManager implements Listener {
         if (amount <= 0D || type.equalsIgnoreCase("FREE")) return true;
         if (type.equalsIgnoreCase("VAULT")) return withdrawVault(player, amount);
         if (type.equalsIgnoreCase("PLAYERPOINTS")) return takePlayerPoints(player, (int) Math.ceil(amount));
+        if (type.equalsIgnoreCase("COINSENGINE")) return takeCoinsEngine(player, config.rerollCostCurrency(), amount);
         if (type.equalsIgnoreCase("COMMAND")) {
             String command = replace(takeCommand, placeholders);
             if (command.startsWith("/")) command = command.substring(1);
@@ -432,6 +562,7 @@ public final class IntegrationManager implements Listener {
         if (amount <= 0D || type.equalsIgnoreCase("FREE")) return true;
         if (type.equalsIgnoreCase("VAULT")) return vaultBalance(player) >= amount;
         if (type.equalsIgnoreCase("PLAYERPOINTS")) return playerPointsBalance(player) >= Math.ceil(amount);
+        if (type.equalsIgnoreCase("COINSENGINE")) return coinsEngineBalance(player, config.rerollCostCurrency()) >= amount;
         if (type.equalsIgnoreCase("COMMAND")) {
             if (checkCommand == null || checkCommand.isBlank()) return true;
             String command = replace(checkCommand, placeholders);
@@ -439,6 +570,33 @@ public final class IntegrationManager implements Listener {
             return Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
         }
         return false;
+    }
+
+    private double coinsEngineBalance(Player player, String currencyId) {
+        if (currencyId == null || currencyId.isBlank() || !Bukkit.getPluginManager().isPluginEnabled("CoinsEngine")) return 0D;
+        try {
+            Class<?> api = Class.forName("su.nightexpress.coinsengine.api.CoinsEngineAPI");
+            Object currency = api.getMethod("getCurrency", String.class).invoke(null, currencyId);
+            if (currency == null) return 0D;
+            Object value = api.getMethod("getBalance", Player.class, currency.getClass()).invoke(null, player, currency);
+            return value instanceof Number number ? number.doubleValue() : 0D;
+        } catch (Throwable ignored) {
+            return 0D;
+        }
+    }
+
+    private boolean takeCoinsEngine(Player player, String currencyId, double amount) {
+        if (amount <= 0D) return true;
+        if (currencyId == null || currencyId.isBlank() || coinsEngineBalance(player, currencyId) < amount) return false;
+        try {
+            Class<?> api = Class.forName("su.nightexpress.coinsengine.api.CoinsEngineAPI");
+            Object currency = api.getMethod("getCurrency", String.class).invoke(null, currencyId);
+            if (currency == null) return false;
+            api.getMethod("removeBalance", Player.class, currency.getClass(), double.class).invoke(null, player, currency, amount);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private void setupVault() {
@@ -475,6 +633,7 @@ public final class IntegrationManager implements Listener {
     }
 
     private int playerPointsBalance(Player player) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) return 0;
         try {
             Class<?> main = Class.forName("org.black_ixx.playerpoints.PlayerPoints");
             Object instance = main.getMethod("getInstance").invoke(null);
@@ -527,5 +686,5 @@ public final class IntegrationManager implements Listener {
         return null;
     }
 
-    private record EconomySnapshot(double money, int points) { }
+    private record EconomySnapshot(double money, int points, double coins) { }
 }

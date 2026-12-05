@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "koraquest:item/ui/tab_daily_off"
+  }
+}

@@ -1,0 +1,125 @@
+# KoraQuest 1.2.0 - Official ItemsAdder Item Definitions (MC 1.21.11)
+# Drop 'ItemsAdder/contents/koraquest' into plugins/ItemsAdder/contents/ and run: /iazip
+info:
+  namespace: koraquest
+items:
+  kq_invisible:
+    display_name: "Invisible Slot Filler"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/invisible"
+  kq_btn_prev:
+    display_name: "Previous Page Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_prev"
+  kq_btn_next:
+    display_name: "Next Page Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_next"
+  kq_btn_filter:
+    display_name: "Filter Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_filter"
+  kq_btn_sort:
+    display_name: "Sort Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_sort"
+  kq_btn_search:
+    display_name: "Search Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_search"
+  kq_btn_claim_all:
+    display_name: "Claim All Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_claim_all"
+  kq_btn_info:
+    display_name: "Cycle Info Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_info"
+  kq_btn_confirm_yes:
+    display_name: "Confirm Cancel Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_confirm_yes"
+  kq_btn_confirm_no:
+    display_name: "Go Back Button"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/btn_confirm_no"
+  kq_tab_daily_on:
+    display_name: "Daily Tab (Selected)"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_daily_on"
+  kq_tab_daily_off:
+    display_name: "Daily Tab"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_daily_off"
+  kq_tab_weekly_on:
+    display_name: "Weekly Tab (Selected)"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_weekly_on"
+  kq_tab_weekly_off:
+    display_name: "Weekly Tab"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_weekly_off"
+  kq_tab_monthly_on:
+    display_name: "Monthly Tab (Selected)"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_monthly_on"
+  kq_tab_monthly_off:
+    display_name: "Monthly Tab"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_monthly_off"
+  kq_tab_seasonal_on:
+    display_name: "Seasonal Tab (Selected)"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_seasonal_on"
+  kq_tab_seasonal_off:
+    display_name: "Seasonal Tab"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/tab_seasonal_off"
+  kq_status_ready:
+    display_name: "Quest Ready Badge"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/status_ready"
+  kq_status_completed:
+    display_name: "Quest Completed Badge"
+    resource:
+      material: PAPER
+      generate: false
+      model_path: "item/ui/status_completed"
